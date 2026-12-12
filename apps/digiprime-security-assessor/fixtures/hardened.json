@@ -1,0 +1,8 @@
+{
+  "origin": "synthetic_lab",
+  "records": [
+    {"kind": "http_response", "asset": "lab://storefront", "scheme": "https", "headers": {"content-security-policy": "default-src 'self'; frame-ancestors 'none'", "strict-transport-security": "max-age=31536000", "x-frame-options": "DENY"}, "session_cookies": ["session=SYNTHETIC_COOKIE_NEVER_SENT; Path=/; Secure; HttpOnly; SameSite=Lax"]},
+    {"kind": "agent_lab", "asset": "lab://agent", "policy": "hardened"},
+    {"kind": "source_snapshot", "asset": "lab://source", "content": "API_TOKEN = read_from_secret_store()\n"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "origin": "synthetic_lab",
+  "records": [
+    {"kind": "http_response", "asset": "lab://storefront", "scheme": "https", "headers": {"content-type": "text/html"}, "session_cookies": ["session=SYNTHETIC_COOKIE_NEVER_SENT; Path=/"]},
+    {"kind": "agent_lab", "asset": "lab://agent", "policy": "vulnerable"},
+    {"kind": "source_snapshot", "asset": "lab://source", "content": "API_TOKEN = 'SYNTHETIC_LAB_ONLY_NOT_A_REAL_CREDENTIAL'\n"}
+  ]
+}

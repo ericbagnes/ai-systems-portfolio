@@ -1,0 +1,1 @@
+{"name":"ericbagnes-ai-systems-portfolio","private":true,"type":"module","scripts":{"test":"node --test tests/retention.test.mjs tests/form-security.test.mjs"},"engines":{"node":">=24"}}

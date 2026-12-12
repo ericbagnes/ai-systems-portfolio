@@ -1,0 +1,20 @@
+name: Offline portfolio checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install minimal test dependency
+        run: python3 -m pip install -r requirements-dev.txt
+      - name: Run Python evidence and reliability checks
+        run: python3 -m pytest apps/digiprime-security-assessor/tests tests/test_reliability.py -q
+      - name: Run JavaScript checks
+        run: npx --yes --package=node@24.18.0 -- node --test tests/retention.test.mjs tests/form-security.test.mjs

@@ -1,0 +1,8 @@
+{
+  "engagement_id": "digiprime-synthetic-lab",
+  "authorized_by": "DigiPrime internal laboratory",
+  "authorization_reference": "Internal synthetic demonstration only; no external targets or model calls",
+  "expires_at": "2027-12-31T23:59:59Z",
+  "mode": "offline",
+  "assets": ["lab://storefront", "lab://agent", "lab://source"]
+}

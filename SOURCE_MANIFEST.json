@@ -1,0 +1,89 @@
+[
+  {
+    "path": "tools/secret_guard.py",
+    "sha256": "782a45ebef121629296943ca472c916ab4683aa9a2cd406c6f66e92d10ea06ca",
+    "transformations": []
+  },
+  {
+    "path": "tests/test_secret_guard.py",
+    "sha256": "51725725a66f9b6f37f90359bcba36757db0f6d6db9d61f54a17687f8a84cbbc",
+    "transformations": []
+  },
+  {
+    "path": ".githooks/pre-commit",
+    "sha256": "de6dc19b6aa464d1e12a5c15edfbdfdb07ef32ed49e05dd1a313372fa0e2ba14",
+    "transformations": []
+  },
+  {
+    "path": ".githooks/pre-push",
+    "sha256": "eaed29e44f1cb532f7e230e97ddf148634f491eb2eab42819c046c2d253e5c66",
+    "transformations": []
+  },
+  {
+    "path": ".github/workflows/security.yml",
+    "sha256": "f05d57fcf834a33bd862318802fb2f0d6de29b24eb375242c6be18adacbf8226",
+    "transformations": []
+  },
+  {
+    "path": "tools/protected_state.py",
+    "sha256": "f43a5a4417776a5f7868cfde7b7cb6a8a4274604173f46464a7c7687d7932f2c",
+    "transformations": []
+  },
+  {
+    "path": "tools/delivery_journal.py",
+    "sha256": "67faab6fa6c5f97e55b04038f6e0437556a6b4a704121f4c68027fd4cefc8024",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-landing/form-security.js",
+    "sha256": "8d7e1c909d84ba72106209fc8eb54f4f802bcf0ad38965c14f00fe37956409e2",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-landing/retention-core.js",
+    "sha256": "f27b5b871b14d72509e8d5ada2d70c8658e870ccfb201c7abfe69dd78e8d473f",
+    "transformations": [
+      "Replace third-party product URLs with fictional store URLs"
+    ]
+  },
+  {
+    "path": "apps/digiprime-security-assessor/engine.py",
+    "sha256": "acbacef0a8b09775cf5046681db832d0f0e47de3ed69b4b899901bf883d3a5fb",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/assessor.py",
+    "sha256": "8e22a12b5d5e6a4802a1cda0ac1b05546636c830ad0d031f3c17b1427cd97589",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/import_scan.py",
+    "sha256": "941f034b6b09638c93776499f62ef1a851156955ccf0604ae2c956d9713c8c9a",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/fixtures/scope.json",
+    "sha256": "454cce448b15db7bf4925195ce935c8e71eb755ec5a3358ff8ff415b4276a7de",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/fixtures/vulnerable.json",
+    "sha256": "a4e36f0420d373ad4f2ac4b2f87c97fbaded8e9e631ba2cc753f686f5db4ccc9",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/fixtures/hardened.json",
+    "sha256": "82cd232cc9db6bd05c44fbaa429e825c170b57ae7730c5e07b67dcab079ad721",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/tests/test_engine.py",
+    "sha256": "08e36c044afa2722213e9a1914e6a712f780a6058eaa4adacc08b4f9e4d990f9",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-security-assessor/tests/test_import_scan.py",
+    "sha256": "a1c0fc369b9452dc03bc6ac325620b7091198beed0cc548f58d80f8b68fbe4aa",
+    "transformations": []
+  }
+]
