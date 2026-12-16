@@ -6,7 +6,7 @@ A deployed, conversation-led application for building and trying a business emai
 
 ## Try it in a few minutes
 
-1. Open the app and choose **Open your demo workspace**. No password or payment is required.
+1. Open the shared DigiPrime entrance, choose **Try a workspace**, and select a fictional preview account. No password or payment is required. The multi-service account opens a hub; a single-service account opens its assigned workspace.
 2. Choose **Use a fictional example**, name your Command Center, and confirm the business information and desired outcome.
 3. Choose **Build my system**. The backend builds the email/CRM configuration and runs five safeguards automatically.
 4. Review an actual example reply and confirm **This matches my outcome**.
@@ -40,7 +40,7 @@ The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare 
 
 ## Verification
 
-The 25 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
+The 27 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
 
 The live application was separately checked on December 16, 2026: full guided journey, automatic build checks, persisted acceptance and connection plan, and exact deployed assets. Earlier live checks also verified an actual Groq response and a real scheduled follow-up alarm. Browser automation was unavailable for a fresh visual walkthrough of the latest member redesign; automated checks are not a substitute for that review.
 

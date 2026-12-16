@@ -8,9 +8,11 @@ Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working 
 
 **[Open app.digiprime.ai](https://app.digiprime.ai/)** · **[Review the application source](apps/digiprime-command-center/README.md)**
 
-A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 25 focused regression tests.
+A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 27 focused regression tests.
 
 **[Try the dental clinic workspace](https://app.digiprime.ai/dental/)**: an isolated fictional CRM with appointment requests, callback tasks, reminder approval, clinic settings and record-based workflow guidance. No live patient or messaging systems are connected.
+
+The shared DigiPrime entrance routes fictional single-service accounts to their assigned workspace and provides a hub and workspace switcher for multi-service previews. Service restrictions are enforced in the backend; managed member identity and paid-subscription verification remain pending.
 
 The app is ready for visitor testing and assisted membership enquiries. Real customer email delivery, production member accounts and subscriptions remain inactive. Use fictional information; visitor workspaces expire after 24 hours.
 

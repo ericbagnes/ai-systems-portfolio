@@ -2,6 +2,7 @@
 const grants={visitor:new Set(['workspace.read','profile.write','workflow.build','workflow.check','workflow.accept','workflow.execute','chat.use','plan.prepare','session.revoke','dental.read','dental.write']),viewer:new Set(['workspace.read','session.revoke','dental.read'])};
 const routes=new Map(Object.entries({
  '/api/me':['GET','workspace.read'], '/api/logout':['POST','session.revoke'],
+ '/api/services':['GET','workspace.read'], '/api/workspace/select':['POST','workspace.read'],
  '/api/profile':['POST','profile.write'], '/api/build':['POST','workflow.build'],
  '/api/tests':['POST','workflow.check'], '/api/accept':['POST','workflow.accept'],
  '/api/inquiry':['POST','workflow.execute'], '/api/approve':['POST','workflow.execute'],

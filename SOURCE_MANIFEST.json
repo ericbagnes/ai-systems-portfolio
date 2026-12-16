@@ -93,12 +93,12 @@
   },
   {
     "path": "apps/digiprime-command-center/DESIGN.md",
-    "sha256": "f16f5b36091869293a88c30c9f22ad944c14d51809e1cd8ee08a787336650467",
+    "sha256": "b633ee56c17d50dc6f03927ebf6ccf8b19cb3b8fdd2c9681853f1ccb53696a9e",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/cloud-worker.mjs",
-    "sha256": "4b22f313eb11681a74404ae22b2d5b18f31d96498e85efe05ad59fefefba4df5",
+    "sha256": "dcfb7f456b3dd2ca440e76c8c37f4d1e20c2dac88451c3c5fec4ba5752470b4d",
     "transformations": []
   },
   {
@@ -153,12 +153,12 @@
   },
   {
     "path": "apps/digiprime-command-center/public/member.js",
-    "sha256": "2cd60d09ef558219daee3941e953f9fde9ccd6b037e096388c7e18d80bd52444",
+    "sha256": "361bca97b8788993fc35963f8220123f55e6ef9f3ff012ac7413885b74f45d12",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/index.html",
-    "sha256": "931caf9b4c359a0d6b9aba1a241a3a0b165b88282697acc33d14c0fc98c2df8c",
+    "sha256": "261d14a51460bb509459998f89cdbb6ea5ab2c39a245aaa9a54461438ad12659",
     "transformations": []
   },
   {
@@ -168,7 +168,7 @@
   },
   {
     "path": "apps/digiprime-command-center/README.md",
-    "sha256": "05af650406308add7e132834540eeff90c17e438eee114abc70a8c94ca7bb1fe",
+    "sha256": "faef5af09b383e993cb74886e36d711782be5d674ce5c5bbddb68b9eeec28921",
     "transformations": []
   },
   {
@@ -183,7 +183,7 @@
   },
   {
     "path": "apps/digiprime-command-center/api.mjs",
-    "sha256": "1093998b81269bb013e6c350748c03b2c7f6ccb8669201f0013329a63c28191d",
+    "sha256": "3f636ef0272390da068916e0898252a0ccb11fa91ccc632505b66a77d79db0d9",
     "transformations": []
   },
   {
@@ -200,7 +200,7 @@
   },
   {
     "path": "apps/digiprime-command-center/PRODUCT.md",
-    "sha256": "a3e8a9feb37262bb8161e27d1f3ec4f2e831964de22d087f24d7cb4a7df9a6a9",
+    "sha256": "d27141123008a089a7241eadfc865d0499b007a560ba69ecf2136ec87a04e67d",
     "transformations": []
   },
   {
@@ -210,17 +210,17 @@
   },
   {
     "path": "apps/digiprime-command-center/cloud.test.mjs",
-    "sha256": "bf68a84c5d59113c8e39325a701a9d778d4d9f85baa5c9a48ec8848c33897e91",
+    "sha256": "08254a13e901f5f7ba4891f7d396e51677a41df33c46504278859d6190789ba1",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/access.mjs",
-    "sha256": "f924117782cb0612a0e62a659e73bfde5011e47b53e87fe27b26c7019fa7dadd",
+    "sha256": "16260a3215e7cd587985da7356874fe096981b55fb0522364cb1acadc7a3e449",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/SECURITY.md",
-    "sha256": "f102ed25f8f368aa3803e9b768915ec9e7f2761effda5af78a08c5532c6f518f",
+    "sha256": "f59d8ba86a928fe6c8be6f432cd992b37783703001aefd3e3418e2d76a08caa1",
     "transformations": []
   },
   {
@@ -235,12 +235,42 @@
   },
   {
     "path": "apps/digiprime-command-center/public/dental/dental.js",
-    "sha256": "63c29419064cb4ab5aff51317eddf3ef48f14ab485d26128250027e0bb486c22",
+    "sha256": "6dc70b3a49ffb36934d70177431d67a8cea9c75830ea35c723a607fc03c6d5ea",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/dental/dental.css",
     "sha256": "688aa225cd3d9b680bdf3d99165a70ea031c5fc12eb106aae6824552ad33a559",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/services.mjs",
+    "sha256": "18edf760cf13c29174bd71ff23bd74bf2fe4121acf58aa8aba41885088cbd89c",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/command-center/index.html",
+    "sha256": "931caf9b4c359a0d6b9aba1a241a3a0b165b88282697acc33d14c0fc98c2df8c",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/portal.js",
+    "sha256": "bb162d487b1911d1eec7216c1943f7cb1bc9f9551d0f76db552577d891e84fcb",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/portal.css",
+    "sha256": "6fb73741f87eb752540eaeb01f54eb63e3b184d64a85b03036f4e4a01645ab4f",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/service-switcher.js",
+    "sha256": "95758f53b3ee53d241df4f751121dd4d38ce5a224e64eba43a7e596ba1b03402",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/service-switcher.css",
+    "sha256": "c2316a3c0e7b914eb1357dd00f7ebac25f6bbe4e7e7a8e26e987ed622834a14d",
     "transformations": []
   }
 ]

@@ -37,3 +37,9 @@ The product owner rejected the checklist-shaped member area and manual Testing s
 ## Dental member preview — December 17, 2026
 
 The /dental/ surface provides an executable fictional clinic CRM, appointment requests with provider collision checks and staff confirmation, callback completion, reminder draft review, clinic naming/timezone settings and activity history. A record-based clinic guide answers supported operational questions without model calls or clinical advice. Its limitation is visible in the interface. This is a visitor preview, not production member authentication or patient-care software. No live phone, practice calendar, email or SMS account is connected. Changes persist in the visitor's isolated backend workspace and expire with that session. A clear connection plan precedes real clinic onboarding.
+
+## Shared entrance and service assignments — December 17, 2026
+
+The app root is a shared DigiPrime entrance. Command Center is at /command-center/; dental remains /dental/. A server-owned service assignment controls access to the corresponding APIs and the workspace selector. Fictional single-service and multi-service preview accounts demonstrate routing. Users cannot promote an existing session by changing its requested preset, client role, service list or redirect. Account branding derives from saved, authorized module information. Commerce and security workspaces are explicitly planned and cannot be opened.
+
+Production managed identity and paid-subscription verification are not connected. The member panel collects no credentials and explains the missing identity setup. Existing hosting OAuth lacks Access-management scopes. Preview service assignments are not verified subscriptions. Preserve this distinction until a managed identity provider and authoritative customer subscription/membership source are configured and verified.

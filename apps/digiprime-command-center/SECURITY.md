@@ -20,6 +20,6 @@ These are application-level demo permissions, not a configured Google Cloud IAM 
 
 ## Verification
 
-The 25 focused checks include forged/expired sessions, workspace isolation, client role escalation, forged workspace headers, denied privileged routes, read-only permissions, missing rate protection, weak signing configuration and malformed transport requests. Dental CRM operations also enforce workspace ownership, CSRF, bounded updates, replay protection, fictional email domains, provider collision checks and cancellation of pending reminders. Live checks are recorded separately; no credential values or cookies are written into reports.
+The 27 focused checks include forged/expired sessions, workspace isolation, client role escalation, forged workspace headers, denied privileged routes, read-only permissions, missing rate protection, weak signing configuration and malformed transport requests. Dental CRM operations also enforce workspace ownership, CSRF, bounded updates, replay protection, fictional email domains, provider collision checks and cancellation of pending reminders. Live checks are recorded separately; no credential values or cookies are written into reports.
 
 Report security issues privately through [DigiPrime](https://digiprime.ai/). Never include credentials in a public issue.

@@ -114,3 +114,30 @@ test('dental reminders target a specific appointment and cancellation invalidate
  assert.equal((await write('draft-reminder',{contactId,appointmentId:second.id})).status,400);
  state=(await (await write('draft-reminder',{contactId,appointmentId:first.id})).json()).dental;assert.equal(state.drafts[0].appointmentId,first.id);
 });
+
+test('single-service preview assignments reject cross-service APIs and client privilege escalation',async()=>{
+ const env=environment();
+ const response=await call(env,'session',{data:{action:'demo',preset:'dental',services:['dental','command-center'],role:'member'}});
+ assert.equal(response.status,200);const cookie=response.headers.get('set-cookie').split(';')[0],state=await (await call(env,'me',{cookie})).json(),a={cookie,csrf:state.csrf};
+ assert.deepEqual(state.portal.services.map(s=>s.id),['dental']);assert.equal(state.portal.defaultPath,'/dental/');assert.equal(state.portal.subscriptionVerified,false);assert.equal(state.profile,undefined);
+ for(const route of ['profile','build','tests','inquiry','chat','journey'])assert.equal((await call(env,route,{...a,data:{profile:{business:'Forged'},message:'Hi',action:'build-check',requestId:crypto.randomUUID()}})).status,403);
+ assert.equal((await call(env,'workspace/select',{...a,data:{service:'command-center'}})).status,403);
+ const selected=await (await call(env,'workspace/select',{...a,data:{service:'dental',path:'https://evil.invalid',services:['command-center']}})).json();assert.equal(selected.path,'/dental/');
+ await call(env,'session',{...a,data:{action:'demo',preset:'multi'}});assert.deepEqual((await (await call(env,'services',a)).json()).portal.services.map(s=>s.id),['dental']);
+ assert.equal((await call(env,'workspace/select',{cookie,data:{service:'dental'}})).status,403);
+ const c=await call(env,'session',{data:{action:'demo',preset:'command-center'}}),cc=c.headers.get('set-cookie').split(';')[0],cs=await (await call(env,'me',{cookie:cc})).json();
+ assert.equal((await call(env,'dental',{cookie:cc})).status,403);assert.equal((await call(env,'dental/action',{cookie:cc,csrf:cs.csrf,data:{action:'initialize',fictionalOnly:true,requestId:crypto.randomUUID()}})).status,403);
+});
+
+test('multi-service hub preserves assignment and active workspace; upcoming services are never granted',async()=>{
+ const env=environment(),a=await session(env);
+ let portal=(await (await call(env,'services',a)).json()).portal;assert.equal(portal.services.length,2);assert.equal(portal.defaultPath,null);assert.ok(portal.upcoming.every(s=>s.ready===false&&s.path===null));
+ await call(env,'workspace/select',{...a,data:{service:'dental'}});portal=(await (await call(env,'services',a)).json()).portal;assert.equal(portal.activeService,'dental');
+ await call(env,'dental/action',{...a,data:{action:'initialize',fictionalOnly:true,requestId:crypto.randomUUID()}});
+ await call(env,'dental/action',{...a,data:{action:'clinic-save',name:'Fictional Birch Dental',systemName:'Birch desk',timezone:'America/New_York',requestId:crypto.randomUUID()}});
+ assert.equal((await (await call(env,'services',a)).json()).portal.companyName,'Fictional Birch Dental');
+ for(const service of ['security','commerce','admin','__proto__','https://evil.invalid'])assert.equal((await call(env,'workspace/select',{...a,data:{service}})).status,403);
+ assert.equal((await call(env,'session',{data:{action:'demo',preset:'__proto__'}})).status,400);
+ const config=await (await call(env,'auth/config')).json();assert.equal(config.memberSignInEnabled,false);assert.equal(config.status,'identity_setup_required');
+ await call(env,'logout',{...a,data:{}});assert.equal((await call(env,'services',a)).status,401);
+});
