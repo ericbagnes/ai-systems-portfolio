@@ -63,3 +63,9 @@ Built by [Eric Bagnes](https://github.com/ericbagnes) for [DigiPrime](https://di
 ## Sign-in verification boundary
 
 Authentication tests mock CAPTCHA and transactional email providers; they send no real email. They verify single-use codes and CAPTCHA tokens, failed guesses, replay/concurrent requests, session revocation, directory removal, provider outages, direct-link blocking and account-bound workspace recovery. A successful live human CAPTCHA and email-code walkthrough remains required after configuration. Cloudflare Turnstile is the bot check; this is not Google reCAPTCHA or MFA. The local adapter is for workflow development and does not implement the cloud identity boundary.
+
+## Member entry and CAPTCHA options
+
+Returning members use the compact sign-in at `/`; new members can open `/?join=1` for access instructions, invitation activation and the reviewed email request. The initial workspace introduction is saved per verified account; later visits resume the selected workspace. `/?workspaces=1` opens the hub explicitly.
+
+Turnstile remains the default. To use Google reCAPTCHA v2 checkbox, privately set `AUTH_CAPTCHA_PROVIDER=recaptcha-v2`, `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` instead of Turnstile keys. Configure the widget for app.digiprime.ai. Test keys, wrong hostnames, expired tokens, replay, provider error and quota error responses are rejected. The interface loads only the selected provider widget. Real keys and a human walkthrough are still required. Password sign-in is not enabled; invited owners use the same email-code verification as other members. No weak owner password was saved.

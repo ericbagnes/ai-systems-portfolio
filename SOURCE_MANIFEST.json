@@ -93,12 +93,12 @@
   },
   {
     "path": "apps/digiprime-command-center/DESIGN.md",
-    "sha256": "bac13b4ffe4eef331fc6809333043adb82d5d3fe499811ee84afa6396af58a4f",
+    "sha256": "2fda1a6e8980d88b027748f8125b5cd763b4b1cac4d47cd5c223759ea26e8ae0",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/cloud-worker.mjs",
-    "sha256": "d0d4f6b83775c6c30e21a37cfe1c06977b076e3f53cd6ad7ae59ebbccde531bb",
+    "sha256": "b5253b1722cbbee70a38089058398320ca974635706479bb023461b6ec29b7ad",
     "transformations": []
   },
   {
@@ -158,7 +158,7 @@
   },
   {
     "path": "apps/digiprime-command-center/public/index.html",
-    "sha256": "261d14a51460bb509459998f89cdbb6ea5ab2c39a245aaa9a54461438ad12659",
+    "sha256": "8e62eee7216f235f1781b5e9f5924ed61aac9c2e4b1f669ed54cabef6ec05cca",
     "transformations": []
   },
   {
@@ -168,7 +168,7 @@
   },
   {
     "path": "apps/digiprime-command-center/README.md",
-    "sha256": "3b5f6e67c8ae2c6b7fa22334e3ead522abdfe980f0907f8407d8cf031c990711",
+    "sha256": "bab6bd88bb8d3a9bdc89a4bb93534d482affdf722915616feddbe38769a1edd4",
     "transformations": []
   },
   {
@@ -195,12 +195,12 @@
   },
   {
     "path": "apps/digiprime-command-center/ARCHITECTURE.md",
-    "sha256": "14cca89fe0e83c531949e6a9ddc4c5e309ec9590b48209e429012daa27c3c98c",
+    "sha256": "e7f1295ff024bbe25d2d48f45e8a5551eac64bdde426b662085c099585a4bda5",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/PRODUCT.md",
-    "sha256": "a0527d3fac365cbab083e0af7d54d5da8e5c026088856b9e34a1c72eaf458b33",
+    "sha256": "2cc635ae78220e92d06242d083b57aa1ab9f7fbb37914f1a7c5fb2044912e130",
     "transformations": []
   },
   {
@@ -210,7 +210,7 @@
   },
   {
     "path": "apps/digiprime-command-center/cloud.test.mjs",
-    "sha256": "dc91abb8317565118532e4336cffb6f31fd22f6043396377fdce06ff390b01de",
+    "sha256": "aefb37602bc7784e7ab6193b59d0b8e8202f6bebe088744492c1c323cf9a0cff",
     "transformations": []
   },
   {
@@ -220,7 +220,7 @@
   },
   {
     "path": "apps/digiprime-command-center/SECURITY.md",
-    "sha256": "7f440023194591ba52645c0ea76328710481d17a9324c41b17954681e9a380e6",
+    "sha256": "f492ae047e7e41ad4a357a1a09a4d990a8b57c2b1494ec6d38b4989fdb6432b0",
     "transformations": []
   },
   {
@@ -255,17 +255,17 @@
   },
   {
     "path": "apps/digiprime-command-center/public/portal.js",
-    "sha256": "bbc34cad66c61e48714f92a9df03d0a34f945a9be1eba96ec3ab440fea526cd1",
+    "sha256": "b0f0fde7b9fef7d1a3d3a98d10bc8e4c6ffd9720eee1649bdf5c59673930a43a",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/portal.css",
-    "sha256": "89716d74eb612073cf44cb3b8c5db1557fa8aa27c04ed17eaa0a9652d57cf671",
+    "sha256": "f6d61788513ab0337fe4bc36ad7027b2d37bcc1847690d36ffe03caf9a3f6a46",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/service-switcher.js",
-    "sha256": "95758f53b3ee53d241df4f751121dd4d38ce5a224e64eba43a7e596ba1b03402",
+    "sha256": "3985adc9615e34d6b679537d20dbfbc729ab7c4d8d715b1a9717233062ec3cf4",
     "transformations": []
   },
   {
@@ -275,17 +275,17 @@
   },
   {
     "path": "apps/digiprime-command-center/auth.mjs",
-    "sha256": "1f59db05cc4a5c7c68dfdd6519889bdcc3af356b0a9eb7500baf4edeb013552b",
+    "sha256": "724bd55751e444026b88bddae10712619e16f66b4b7c9f16ba88d4540bd7b1ad",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/auth.test.mjs",
-    "sha256": "20088800fde10c7a41515cca29de04785669ca19607e2d9d2d3d9cbe691f6d71",
+    "sha256": "6eb695bfa7c396cdb1d50c4456c4a9a69e5c5174cad24ab023325ad70bb4552f",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/sign-in.js",
-    "sha256": "579485254d2edcbb6b4e7db30d3193eaf5b352ce6e7e33acdd7e8dc3212aed02",
+    "sha256": "b94e3b80b0e2fbd94329e9df136bf21e7ac3a2af5199051da46f2eda69815654",
     "transformations": []
   }
 ]

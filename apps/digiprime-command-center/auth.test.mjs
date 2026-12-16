@@ -20,3 +20,20 @@ test('revoking membership or expiring a session immediately removes identity',as
 test('mail provider failure invalidates the challenge and does not retry',async t=>{const {gate,db}=fixture(),sent=provider(t,{mailStatus:503});assert.equal((await request(gate)).status,503);assert.equal(sent.length,1);const row=db.prepare('SELECT * FROM auth_codes').get();assert.equal(row.used,1);assert.equal((await verify(gate,{challengeId:row.id,code:sent[0].textContent.match(/code is (\d{6})/)[1]})).status,403);});
 test('CAPTCHA provider outages fail closed',async t=>{const {gate}=fixture();const sent=provider(t,{unavailable:true});assert.equal((await request(gate)).status,503);assert.equal(sent.length,0);});
 test('concurrent correct code submissions create exactly one identity session',async t=>{const {gate,db}=fixture(),sent=provider(t),code=await issue(gate,sent);const responses=await Promise.all([verify(gate,code),verify(gate,code)]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,403]);assert.equal(db.prepare('SELECT count(*) AS n FROM auth_sessions').get().n,1);});
+test('first-time introduction is saved to verified account and survives a new login',async t=>{
+ const {gate,db}=fixture(),sent=provider(t);const login=await verify(gate,await issue(gate,sent));const token=accessToken(new Request('https://app.digiprime.ai',{headers:{cookie:login.headers.get('set-cookie')}}));
+ assert.equal((await (await call(gate,'identity',{token})).json()).onboardingComplete,false);
+ assert.equal((await call(gate,'complete-onboarding',{token:'forged'})).status,401);
+ assert.equal((await call(gate,'complete-onboarding',{token})).status,200);
+ const original=await (await call(gate,'identity',{token})).json();assert.equal(original.onboardingComplete,true);
+ await call(gate,'logout',{token});db.prepare("DELETE FROM auth_limits WHERE bucket LIKE 'cooldown:%'").run();
+ const next=await verify(gate,await issue(gate,sent));const nextToken=accessToken(new Request('https://app.digiprime.ai',{headers:{cookie:next.headers.get('set-cookie')}}));const identity=await (await call(gate,'identity',{token:nextToken})).json();assert.equal(identity.accountId,original.accountId);assert.equal(identity.onboardingComplete,true);
+ gate.env.MEMBER_ACCESS_DIRECTORY='[]';assert.equal((await call(gate,'complete-onboarding',{token:nextToken})).status,401);
+});
+test('Google reCAPTCHA checkbox verifies server-side and fails closed on quota errors',async t=>{
+ const {gate,env}=fixture();env.AUTH_CAPTCHA_PROVIDER='recaptcha-v2';env.RECAPTCHA_SITE_KEY='fixture-google-public';env.RECAPTCHA_SECRET_KEY='fixture-google-private-placeholder';assert.equal(authConfigured(env),true);assert.equal(authConfig(env).widgetProvider,'recaptcha-v2');
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});let override={},mails=0;globalThis.fetch=async(url,options)=>{if(url.includes('siteverify')){assert.equal(url,'https://www.google.com/recaptcha/api/siteverify');assert.equal(new URLSearchParams(options.body).get('secret'),env.RECAPTCHA_SECRET_KEY);return Response.json({success:true,hostname:'app.digiprime.ai',challenge_ts:new Date().toISOString(),...override});}mails++;return Response.json({},{status:201});};
+ assert.equal((await request(gate)).status,200);assert.equal(mails,1);
+ for(const error of [{'error-codes':['Over free quota.']},{error:'Over free quota.'},{hostname:'other.example'},{challenge_ts:new Date(Date.now()-121000).toISOString()},{score:0.9}]){override=error;assert.equal((await request(gate,'another@example.test')).status,403);}assert.equal(mails,1);
+ env.RECAPTCHA_SITE_KEY='6LeIxAcT-fixture-test-key';assert.equal(authConfigured(env),false);env.AUTH_CAPTCHA_PROVIDER='unknown';assert.equal(authConfigured(env),false);
+});

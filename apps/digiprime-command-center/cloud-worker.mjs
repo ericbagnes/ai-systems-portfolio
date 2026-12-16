@@ -7,7 +7,7 @@ import {initializeJourney,journeySnapshot,runJourneyCommand,guidedIntent} from '
 import {initialState} from './public/setup.js';
 import {initializeSchema,workspace,saveProfile,buildConfiguration,requireBuilt,receiveInquiry,approveDraft,recordReply,processDue,runAcceptanceTests,expectedNextStep} from './engine.mjs';
 const DAY=86400000,MODEL='openai/gpt-oss-120b';
-const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
+const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 const json=(body,status=200,headers={})=>Response.json(body,{status,headers:{...security,...headers}});
 const cookie=value=>`__Host-cc_demo=${value}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400`;
 const error=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -34,8 +34,8 @@ export default {async fetch(request,env){
   if(url.pathname.startsWith('/api/auth/')){
    if(!env.AUTH_GATE)throw error('Secure sign-in is unavailable. Access remains locked.',503);
    if(Buffer.byteLength(JSON.stringify(data))>4096)throw error('Sign-in request is too large.',413);
-   const routes={'/api/auth/request-code':'/request-code','/api/auth/verify-code':'/verify-code','/api/auth/logout':'/logout'},route=routes[url.pathname];if(!route)throw error('Not found.',404);
-   const result=await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth'+route,{method:'POST',headers:{'X-Login-IP':request.headers.get('cf-connecting-ip')},body:JSON.stringify(route==='/logout'?{token:accessToken(request)}:data)});
+   const routes={'/api/auth/request-code':'/request-code','/api/auth/verify-code':'/verify-code','/api/auth/logout':'/logout','/api/auth/complete-onboarding':'/complete-onboarding'},route=routes[url.pathname];if(!route)throw error('Not found.',404);
+   const result=await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth'+route,{method:'POST',headers:{'X-Login-IP':request.headers.get('cf-connecting-ip')},body:JSON.stringify(['/logout','/complete-onboarding'].includes(route)?{token:accessToken(request)}:data)});
    const response=new Response(result.body,{status:result.status,headers:{...Object.fromEntries(result.headers),...security}});
    if(route==='/logout'){response.headers.append('Set-Cookie',accessCookie('',true));response.headers.append('Set-Cookie',cookie('')+'; Max-Age=0');}return response;
   }
@@ -43,7 +43,7 @@ export default {async fetch(request,env){
   if(!identity.authenticated){if(url.pathname==='/api/me')return json({authenticated:false,identityVerified:false,mode:'cloud-demo'});throw error('Sign in and complete the security check before opening a workspace.',401);}
   const token=(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-cc_demo='))?.slice(15)||'';
   const session=await verifySession(token,env.SESSION_SECRET);
-  if(url.pathname==='/api/me'&&!session)return json({authenticated:false,identityVerified:true,assignedServices:identity.services,mode:'cloud-demo'});
+  if(url.pathname==='/api/me'&&!session)return json({authenticated:false,identityVerified:true,assignedServices:identity.services,onboardingComplete:identity.onboardingComplete===true,mode:'cloud-demo'});
   if(url.pathname==='/api/session'){
    servicesForPreset(data.preset||'multi');
    if(data.action!=='demo')throw error('Member accounts are available through assisted onboarding. Start the visitor demo here.',409);
@@ -57,7 +57,8 @@ export default {async fetch(request,env){
   if(!session)throw error('Open a new visitor workspace to continue.',401);
   if(url.pathname==='/api/logout'){if(request.headers.get('x-csrf-token')){const result=await env.DEMO_WORKSPACE.getByName(session.id).fetch('https://workspace/api/logout',{method:'POST',headers:{'X-CC-Workspace':session.id,'X-CC-Identity':identity.accountId,'X-CC-Services':JSON.stringify(identity.services),'X-CSRF-Token':request.headers.get('x-csrf-token')},body:'{}'});if(!result.ok)return result;}else throw error('Refresh before leaving this workspace.',403);await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth/logout',{method:'POST',body:JSON.stringify({token:accessToken(request)})});const response=json({ok:true},200,{'Set-Cookie':cookie('')+'; Max-Age=0'});response.headers.append('Set-Cookie',accessCookie('',true));return response;}
   const result=await env.DEMO_WORKSPACE.getByName(session.id).fetch('https://workspace'+url.pathname,{method:request.method,headers:{'Content-Type':'application/json','X-CC-Workspace':session.id,'X-CC-Identity':identity.accountId,'X-CC-Services':JSON.stringify(identity.services),'X-CSRF-Token':request.headers.get('x-csrf-token')||''},...(request.method==='POST'?{body:JSON.stringify(data)}:{})});
-  if(url.pathname==='/api/me'&&result.status===401)return json({authenticated:false,identityVerified:true,assignedServices:identity.services,mode:'cloud-demo'});
+  if(url.pathname==='/api/me'&&result.status===401)return json({authenticated:false,identityVerified:true,assignedServices:identity.services,onboardingComplete:identity.onboardingComplete===true,mode:'cloud-demo'});
+  if(url.pathname==='/api/me'&&result.ok)return json({...await result.json(),onboardingComplete:identity.onboardingComplete===true});
   return result;
  }catch(e){return json({error:e.status?e.message:'The demo could not complete this request. Your saved work is retained.'},e.status||500);}
 }};

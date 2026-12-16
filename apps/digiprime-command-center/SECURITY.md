@@ -27,3 +27,7 @@ Report security issues privately through [DigiPrime](https://digiprime.ai/). Nev
 ## Email identity and service grants
 
 A private server directory assigns enabled email addresses to services. Six-digit codes expire after ten minutes, allow at most five guesses and are consumed atomically. Only an HMAC of each code is stored. Opaque eight-hour identity cookies are Secure, HttpOnly and SameSite Strict; only their SHA-256 hashes are stored. Revocation and service grants are checked on each request. Workspaces bind to stable server-owned account IDs. Per-IP/email request limits, a cooldown and a daily mail budget bound delivery; failed or ambiguous delivery is not automatically retried. Expired auth records are cleaned on requests and alarms. Account IDs persist to retain ownership continuity. Tests mock providers; successful real CAPTCHA and email delivery are not yet verified.
+
+## Coverage and CAPTCHA provider selection
+
+The same identity, service membership, ownership, CSRF, rate, expiry and secret controls protect every user; there is no owner email bypass. Both implemented portals are granted privately to the owner. No reusable weak password has been enabled. These controls reduce risk and do not guarantee breach prevention. The optional reCAPTCHA v2 checkbox adapter validates hostname, age, single use and error-free success; over-quota responses fail closed even if the provider reports success. Unknown providers and standard test keys are rejected. First-use completion is derived from the opaque identity cookie, never a client-supplied account ID.

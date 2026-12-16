@@ -1,4 +1,5 @@
 import {authorize} from './access.mjs';
+import {AuthGate} from './auth.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -155,4 +156,20 @@ test('a verified new identity recovers safely from a different account workspace
  const me=await (await call(env,'me',a)).json();assert.equal(me.authenticated,false);assert.equal(me.identityVerified,true);assert.deepEqual(me.assignedServices,['dental']);assert.equal(me.contacts,undefined);
  assert.equal((await call(env,'session',{...a,data:{action:'demo',preset:'multi'}})).status,403);
  const response=await call(env,'session',{...a,data:{action:'demo',preset:'dental'}});assert.equal(response.status,200);const cookie=response.headers.get('set-cookie').split(';')[0];const state=await (await call(env,'me',{cookie})).json();assert.equal(state.authenticated,true);assert.notEqual(state.workspaceId,a.state.workspaceId);
+});
+
+test('real identity gate integrates OTP, owner grants, first-use state and logout with the Worker',async()=>{
+ const env=environment();Object.assign(env,{TURNSTILE_SITE_KEY:'fixture-site',TURNSTILE_SECRET_KEY:'fixture-captcha-placeholder',BREVO_API_KEY:'fixture-email-placeholder',AUTH_SENDER_EMAIL:'sender@example.test',MEMBER_ACCESS_DIRECTORY:JSON.stringify([{email:'owner@example.test',enabled:true,services:['command-center','dental']}])});
+ const gate=new AuthGate({storage:storage()},env);env.AUTH_GATE={getByName:()=>({fetch:(url,opts)=>gate.fetch(new Request(url,opts))})};const original=globalThis.fetch;let code;
+ globalThis.fetch=async(url,opts)=>{if(url.includes('siteverify'))return Response.json({success:true,hostname:'app.digiprime.ai',action:'login',challenge_ts:new Date().toISOString()});code=JSON.parse(opts.body).textContent.match(/code is (\d{6})/)[1];return Response.json({},{status:201});};
+ try{const requested=await call(env,'auth/request-code',{data:{email:'owner@example.test',requestId:crypto.randomUUID(),captchaToken:crypto.randomUUID()}});assert.equal(requested.status,200);const challengeId=(await requested.json()).challengeId;
+ const verified=await call(env,'auth/verify-code',{data:{challengeId,code,captchaToken:crypto.randomUUID()}});assert.equal(verified.status,200);const identityCookie=verified.headers.get('set-cookie').split(';')[0];
+ let me=await (await call(env,'me',{cookie:identityCookie})).json();assert.equal(me.identityVerified,true);assert.equal(me.onboardingComplete,false);assert.deepEqual(me.assignedServices,['command-center','dental']);
+ const created=await call(env,'session',{cookie:identityCookie,data:{action:'demo',preset:'multi'}});assert.equal(created.status,200);const cookie=identityCookie+'; '+created.headers.get('set-cookie').split(';')[0];
+ me=await (await call(env,'me',{cookie})).json();assert.equal(me.authenticated,true);assert.equal(me.onboardingComplete,false);
+ assert.equal((await call(env,'auth/complete-onboarding',{cookie,origin:'https://evil.example',data:{}})).status,403);
+ assert.equal((await call(env,'auth/complete-onboarding',{cookie,data:{}})).status,200);assert.equal((await (await call(env,'me',{cookie})).json()).onboardingComplete,true);
+ for(const service of ['command-center','dental'])assert.equal((await call(env,'workspace/select',{cookie,csrf:me.csrf,data:{service}})).status,200);
+ assert.equal((await call(env,'auth/logout',{cookie,data:{}})).status,200);assert.equal((await (await call(env,'me',{cookie})).json()).identityVerified,false);
+ }finally{globalThis.fetch=original;}
 });

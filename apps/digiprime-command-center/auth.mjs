@@ -8,8 +8,9 @@ async function digest(value){return Buffer.from(await crypto.subtle.digest('SHA-
 async function hmacKey(secret){return crypto.subtle.importKey('raw',encode.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
 function members(env){try{const list=JSON.parse(env.MEMBER_ACCESS_DIRECTORY||'[]');return Array.isArray(list)?list:[];}catch{return [];}}
 function member(env,email){return members(env).find(row=>row.email?.toLowerCase()===email&&row.enabled===true&&Array.isArray(row.services)&&row.services.every(s=>['command-center','dental'].includes(s)));}
-export function authConfigured(env){return !!(env.SESSION_SECRET?.length>=32&&env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY?.length>=16&&env.BREVO_API_KEY?.length>=16&&env.AUTH_SENDER_EMAIL&&members(env).length&&!/^[123]x0{8}/.test(env.TURNSTILE_SITE_KEY)&&!/^[123]x0{8}/.test(env.TURNSTILE_SECRET_KEY));}
-export function authConfig(env){return {memberSignInEnabled:authConfigured(env),captchaProvider:'Cloudflare Turnstile',siteKey:authConfigured(env)?env.TURNSTILE_SITE_KEY:null,status:authConfigured(env)?'email_code_sign_in':'security_setup_required'};}
+function captchaSettings(env){const provider=env.AUTH_CAPTCHA_PROVIDER||'turnstile';if(provider==='recaptcha-v2')return {provider,name:'Google reCAPTCHA',site:env.RECAPTCHA_SITE_KEY,secret:env.RECAPTCHA_SECRET_KEY,invalid:/^6LeIxAcT/};if(provider==='turnstile')return {provider,name:'Cloudflare Turnstile',site:env.TURNSTILE_SITE_KEY,secret:env.TURNSTILE_SECRET_KEY,invalid:/^[123]x0{8}/};return {provider,invalid:/.*/};}
+export function authConfigured(env){const c=captchaSettings(env);return !!(env.SESSION_SECRET?.length>=32&&c.site&&c.secret?.length>=16&&!c.invalid.test(c.site)&&!c.invalid.test(c.secret)&&env.BREVO_API_KEY?.length>=16&&env.AUTH_SENDER_EMAIL&&members(env).length);}
+export function authConfig(env){const c=captchaSettings(env),ready=authConfigured(env);return {memberSignInEnabled:ready,captchaProvider:c.name||'Unavailable',widgetProvider:c.provider,siteKey:ready?c.site:null,status:ready?'email_code_sign_in':'security_setup_required'};}
 export function accessCookie(value,clear=false){return `__Host-dp_access=${value}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=${clear?0:28800}`;}
 export function accessToken(request){return (request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('__Host-dp_access='))?.slice(17)||'';}
 export async function verifiedIdentity(env,request){
@@ -18,7 +19,7 @@ export async function verifiedIdentity(env,request){
  if(!response.ok)return {authenticated:false};return response.json();
 }
 export class AuthGate{
- constructor(ctx,env){this.ctx=ctx;this.env=env;ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,email TEXT NOT NULL,emailhash TEXT NOT NULL,codehash TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0,delivered INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL,email TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_accounts(email TEXT PRIMARY KEY,id TEXT NOT NULL); CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS captcha_uses(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_requests(id TEXT PRIMARY KEY,challenge TEXT NOT NULL,expires INTEGER NOT NULL)');}
+ constructor(ctx,env){this.ctx=ctx;this.env=env;ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,email TEXT NOT NULL,emailhash TEXT NOT NULL,codehash TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0,delivered INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL,email TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_accounts(email TEXT PRIMARY KEY,id TEXT NOT NULL); CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS captcha_uses(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_requests(id TEXT PRIMARY KEY,challenge TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_profiles(account TEXT PRIMARY KEY,onboarded INTEGER NOT NULL DEFAULT 0)');}
  rows(sql,...values){return this.ctx.storage.sql.exec(sql,...values).toArray();}
  sql(sql,...values){return this.ctx.storage.sql.exec(sql,...values);}
  cleanup(){const now=Date.now();for(const table of ['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests'])this.sql(`DELETE FROM ${table} WHERE expires < ?`,now);}
@@ -31,17 +32,19 @@ export class AuthGate{
   this.ctx.storage.transactionSync(()=>{if(this.rows('SELECT hash FROM captcha_uses WHERE hash=?',hash)[0])throw fail('That security check was already used. Please complete a new one.',403);this.sql('INSERT INTO captcha_uses VALUES(?,?)',hash,Date.now()+10*MINUTE);});
   await this.schedule();
   let result;
-  try{const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:this.env.TURNSTILE_SECRET_KEY,response:value,remoteip:ip}),signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error();result=await response.json();}catch{throw fail('The security check is unavailable. Please try again later.',503);}
-  const age=Date.now()-Date.parse(result.challenge_ts);
-  if(result.success!==true||result.hostname!=='app.digiprime.ai'||result.action!=='login'||!Number.isFinite(age)||age< -60000||age>5*MINUTE)throw fail('The security check expired or was rejected. Please try a new check.',403);
+  const settings=captchaSettings(this.env),google=settings.provider==='recaptcha-v2',payload={secret:settings.secret,response:value,remoteip:ip};
+  try{const response=await fetch(google?'https://www.google.com/recaptcha/api/siteverify':'https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':google?'application/x-www-form-urlencoded':'application/json'},body:google?new URLSearchParams(payload).toString():JSON.stringify(payload),signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error();result=await response.json();}catch{throw fail('The security check is unavailable. Please try again later.',503);}
+  const age=Date.now()-Date.parse(result.challenge_ts),providerError=Boolean(result.error||result.message||result['error-codes']?.length),wrongType=google?(result.score!==undefined||result.action!==undefined):result.action!=='login';
+  if(result.success!==true||providerError||result.hostname!=='app.digiprime.ai'||wrongType||!Number.isFinite(age)||age< -60000||age>(google?2:5)*MINUTE)throw fail('The security check expired or was rejected. Please try a new check.',403);
  }
  async fetch(request){try{
   const route=new URL(request.url).pathname,data=await request.json();this.cleanup();
   if(route==='/identity'){
    if(typeof data.token!=='string'||!/^[\w-]{43}$/.test(data.token))return output({authenticated:false});
    const row=this.rows('SELECT * FROM auth_sessions WHERE hash=? AND expires>?',await digest(data.token),Date.now())[0],approved=row?member(this.env,row.email):null;
-   return output(row&&approved?{authenticated:true,accountId:row.account,email:row.email,services:approved.services,expires:row.expires}:{authenticated:false});
+   return output(row&&approved?{authenticated:true,accountId:row.account,email:row.email,services:approved.services,onboardingComplete:this.rows('SELECT onboarded FROM auth_profiles WHERE account=?',row.account)[0]?.onboarded===1,expires:row.expires}:{authenticated:false});
   }
+  if(route==='/complete-onboarding'){const row=typeof data.token==='string'&&/^[\w-]{43}$/.test(data.token)?this.rows('SELECT * FROM auth_sessions WHERE hash=? AND expires>?',await digest(data.token),Date.now())[0]:null;if(!row||!member(this.env,row.email))throw fail('Sign in again before continuing.',401);this.sql('INSERT OR REPLACE INTO auth_profiles(account,onboarded) VALUES(?,1)',row.account);return output({ok:true});}
   if(route==='/logout'){if(typeof data.token==='string')this.sql('DELETE FROM auth_sessions WHERE hash=?',await digest(data.token));return output({ok:true});}
   if(!authConfigured(this.env))throw fail('Secure sign-in is not configured yet. Access remains locked.',503);
   if(!['/request-code','/verify-code'].includes(route))throw fail('Not found.',404);

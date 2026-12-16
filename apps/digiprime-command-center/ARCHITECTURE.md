@@ -48,3 +48,5 @@ access.mjs owns the default-deny route/action permission map. The public Worker 
 ## Identity gate
 
 AuthGate is a separate SQLite Durable Object for code challenges, opaque session hashes, stable account IDs, delivery budgets and one-use CAPTCHA hashes. The Worker alone forwards trusted identity to workspace objects. Each object checks its stored owner against that identity; `/api/me` treats an unavailable old workspace as absent without exposing its records. Server-owned email/service grants are rechecked on each request. No credentials are shipped to the browser. Real widget keys and a human CAPTCHA/email-code walkthrough are still required for live positive authentication evidence.
+
+The identity object also stores a per-account introduction completion flag. The Worker relays it through `/api/me`; a cookie-authenticated, origin-checked endpoint records completion. It survives new identity sessions and cannot be written for an arbitrary supplied account. CAPTCHA adapters support Turnstile (default) or Google reCAPTCHA v2 checkbox selected by private configuration. Neither provider is bypassed when configuration is missing.
