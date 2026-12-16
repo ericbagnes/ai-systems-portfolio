@@ -40,9 +40,13 @@ The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare 
 
 ## Verification
 
-The 18 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
+The 22 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
 
 The live application was separately checked on December 16, 2026: full guided journey, automatic build checks, persisted acceptance and connection plan, and exact deployed assets. Earlier live checks also verified an actual Groq response and a real scheduled follow-up alarm. Browser automation was unavailable for a fresh visual walkthrough of the latest member redesign; automated checks are not a substitute for that review.
+
+## Access controls
+
+The public app assigns a restricted visitor role on the server and denies member/admin or production operations. The Access & security screen shows this boundary and session expiry; it does not claim production sign-in or MFA is configured. See [application security controls](SECURITY.md).
 
 ## Current boundary
 

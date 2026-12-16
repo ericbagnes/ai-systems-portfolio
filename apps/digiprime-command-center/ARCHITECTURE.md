@@ -40,3 +40,7 @@ An inquiry creates a customer record and approval draft. Approval creates a demo
 ## Production work remaining
 
 Managed member identity/recovery, provider OAuth and credential vaulting, live integrations, subscriptions, operational monitoring, backups/restore verification and real-account acceptance. The visitor app's accepted demo state cannot activate production delivery.
+
+## Application authorization
+
+access.mjs owns the default-deny route/action permission map. The public Worker supplies workspace identity from the verified session and overwrites untrusted identity headers. The workspace object verifies that identity, loads its server-owned visitor role, and checks permissions before work. Visitor roles cannot call production or privileged operations. Session creation fails when signing or rate protection is incomplete. Bounded audit records contain canonical operation/outcome metadata only. This is not production member authentication or MFA; see SECURITY.md.

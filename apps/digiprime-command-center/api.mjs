@@ -1,3 +1,4 @@
+import {authorize,accessSummary,initializeAccess,auditAccess} from './access.mjs';
 import {initializeJourney,journeySnapshot,runJourneyCommand,guidedIntent} from './journey-engine.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';
@@ -8,7 +9,7 @@ export const fail=(message,status=400)=>Object.assign(new Error(message),{status
 function makePassword(value){const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(value,salt,64).toString('hex');}
 function checkPassword(value,stored){try{const [salt,encoded]=stored.split(':');return timingSafeEqual(scryptSync(value,salt,64),Buffer.from(encoded,'hex'));}catch{return false;}}
 export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros=1_000_000,workspaceBudgetMicros=500_000}){
- const db=new DatabaseSync(database);initializeSchema(db);initializeJourney(db);
+ const db=new DatabaseSync(database);initializeSchema(db);initializeJourney(db);initializeAccess(db);
  const busy=new Set(),rates=new Map();
  const health={status:apiKey?'configured':'unavailable',message:''};
  function throttle(key,max=60){const now=Date.now(),r=rates.get(key);if(!r||now-r.at>60000){rates.set(key,{at:now,n:1});return;}if(++r.n>max)throw fail('Too many requests. Wait one minute before retrying.',429);}
@@ -16,12 +17,12 @@ export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros
  function newSession(account){const token=randomBytes(32).toString('hex'),csrf=randomBytes(24).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hash(token),account.id,csrf,Date.now()+604800000);return {'Set-Cookie':`cc_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800`};}
  function newAccount(email,password){const account={id:randomUUID(),workspace:randomUUID(),email};db.exec('BEGIN IMMEDIATE');try{db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(account.id,email,password?makePassword(password):null,account.workspace);db.prepare('INSERT INTO workspaces VALUES(?,?,?,?,?,?)').run(account.workspace,JSON.stringify(initialState()),null,null,null,Date.now());db.exec('COMMIT');}catch(err){db.exec('ROLLBACK');throw err;}return account;}
  function spend(id=null){return db.prepare(`SELECT coalesce(sum(CASE WHEN status='completed' THEN actual WHEN status IN ('reserved','unreconciled') THEN reserved ELSE 0 END),0) AS n FROM usage ${id?'WHERE workspace=?':''}`).get(...(id?[id]:[])).n;}
- function snapshot(s){const id=s.workspace,w=workspace(db,id);return {authenticated:true,workspaceId:id,email:s.email,csrf:s.csrf,profile:w.profile,build:w.build,tests:w.tests,accepted:w.accepted,journey:journeySnapshot(db,id),mode:'local-sandbox',ai:{available:!!apiKey,status:health.status,message:health.message,provider:apiKey?'Anthropic API':'not configured',model:'claude-sonnet-4-6',workspaceBudget:money(workspaceBudgetMicros),workspaceUsed:money(spend(id)),globalBudget:money(globalBudgetMicros),globalUsed:money(spend())},messages:db.prepare('SELECT role,text,source,created FROM messages WHERE workspace=? ORDER BY id DESC LIMIT 40').all(id).reverse(),contacts:db.prepare('SELECT * FROM contacts WHERE workspace=? ORDER BY created DESC LIMIT 40').all(id),drafts:db.prepare('SELECT d.*,c.email,c.name FROM drafts d JOIN contacts c ON c.id=d.contact AND c.workspace=d.workspace WHERE d.workspace=? ORDER BY d.created DESC LIMIT 40').all(id),followups:db.prepare('SELECT f.*,c.email,c.name FROM followups f JOIN contacts c ON c.id=f.contact AND c.workspace=f.workspace WHERE f.workspace=? ORDER BY f.created DESC LIMIT 40').all(id),outbox:db.prepare('SELECT o.*,c.email,c.name FROM outbox o JOIN contacts c ON c.id=o.contact AND c.workspace=o.workspace WHERE o.workspace=? ORDER BY o.created DESC LIMIT 40').all(id)};}
+ function snapshot(s){const id=s.workspace,w=workspace(db,id);return {authenticated:true,workspaceId:id,access:accessSummary({workspace:id,role:'visitor',expires:s.expires}),email:s.email,csrf:s.csrf,profile:w.profile,build:w.build,tests:w.tests,accepted:w.accepted,journey:journeySnapshot(db,id),mode:'local-sandbox',ai:{available:!!apiKey,status:health.status,message:health.message,provider:apiKey?'Anthropic API':'not configured',model:'claude-sonnet-4-6',workspaceBudget:money(workspaceBudgetMicros),workspaceUsed:money(spend(id)),globalBudget:money(globalBudgetMicros),globalUsed:money(spend())},messages:db.prepare('SELECT role,text,source,created FROM messages WHERE workspace=? ORDER BY id DESC LIMIT 40').all(id).reverse(),contacts:db.prepare('SELECT * FROM contacts WHERE workspace=? ORDER BY created DESC LIMIT 40').all(id),drafts:db.prepare('SELECT d.*,c.email,c.name FROM drafts d JOIN contacts c ON c.id=d.contact AND c.workspace=d.workspace WHERE d.workspace=? ORDER BY d.created DESC LIMIT 40').all(id),followups:db.prepare('SELECT f.*,c.email,c.name FROM followups f JOIN contacts c ON c.id=f.contact AND c.workspace=f.workspace WHERE f.workspace=? ORDER BY f.created DESC LIMIT 40').all(id),outbox:db.prepare('SELECT o.*,c.email,c.name FROM outbox o JOIN contacts c ON c.id=o.contact AND c.workspace=o.workspace WHERE o.workspace=? ORDER BY o.created DESC LIMIT 40').all(id)};}
  async function chat(id,data){
   const text=String(data.message||'').trim(),requestId=String(data.requestId||'');
   if(!text||text.length>4000)throw fail('Write a message of 1–4,000 characters.');
   if(!/^[a-zA-Z0-9-]{8,80}$/.test(requestId))throw fail('A request identifier is required.');
-  const intent=guidedIntent(text);if(intent)return runJourneyCommand(db,id,intent,requestId,text);
+  const intent=guidedIntent(text);if(intent){authorize({workspace:id,role:'visitor'},'/api/journey','POST',intent);return runJourneyCommand(db,id,intent,requestId,text);}
   const usageId=id+':'+requestId,prior=db.prepare('SELECT status FROM usage WHERE id=?').get(usageId);
   if(prior){const reply=db.prepare('SELECT text FROM messages WHERE workspace=? AND source=?').get(id,'ai:'+usageId);if(reply)return {text:reply.text,source:'AI assistant',replayed:true};throw fail('This request was already reserved. Check its status before retrying.',409);}
   if(busy.has(id))throw fail('Wait for your current assistant response.',409);
@@ -65,7 +66,7 @@ export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros
   }
   if(!s)throw fail('Sign in to your local workspace.',401);
   if(req.headers['x-csrf-token']!==s.csrf)throw fail('Refresh your session and try again.',403);
-  throttle('api:'+s.workspace,80);const id=s.workspace;
+  throttle('api:'+s.workspace,80);const id=s.workspace;authorize({workspace:id,role:'visitor'},pathname,req.method,pathname==='/api/journey'?String(data.action||''):null);auditAccess(db,{workspace:id,role:'visitor'},pathname,'authorized');
   if(pathname==='/api/logout'){db.prepare('DELETE FROM sessions WHERE token=?').run(s.token);return {body:{ok:true},headers:{'Set-Cookie':'cc_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'}};}
   if(pathname==='/api/profile')saveProfile(db,id,data.profile||{});
   else if(pathname==='/api/journey'){const reply=runJourneyCommand(db,id,String(data.action||''),data.requestId);return {body:{ok:true,reply,...snapshot(s)}};}

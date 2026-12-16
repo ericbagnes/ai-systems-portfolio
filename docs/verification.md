@@ -30,3 +30,7 @@ The exported application has 18 deterministic tests covering workflow execution,
 Separate live checks at app.digiprime.ai exercised the new guided phases, one-action build plus five safeguards, replay protection, accepted-state persistence, next-step guidance and a saved connection plan. No model call or external email was required for that end-to-end check. Earlier live checks verified an actual Groq reply and cloud follow-up alarm. The latest member redesign did not receive a fresh visual browser walkthrough because computer automation was unavailable.
 
 Executable application source and browser assets are exported unchanged. The deployment configuration omits the production account identifier and domain route so another developer must supply their own hosting configuration. No runtime databases, chats, customer records, credentials, private repository history or deployment state are exported.
+
+## Application access hardening — December 16, 2026
+
+The application suite now has 22 checks, including server-owned visitor roles, denied member/admin/production operations, forged workspace headers, read-only grants, fail-closed rate protection, HTTPS and request validation. The public app still has no production identity provider or MFA activation. Application controls and their limits are documented in apps/digiprime-command-center/SECURITY.md.

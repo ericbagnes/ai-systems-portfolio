@@ -8,7 +8,7 @@ Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working 
 
 **[Open app.digiprime.ai](https://app.digiprime.ai/)** · **[Review the application source](apps/digiprime-command-center/README.md)**
 
-A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 18 focused regression tests.
+A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 22 focused regression tests.
 
 The app is ready for visitor testing and assisted membership enquiries. Real customer email delivery, production member accounts and subscriptions remain inactive. Use fictional information; visitor workspaces expire after 24 hours.
 
