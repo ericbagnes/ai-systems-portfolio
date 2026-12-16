@@ -17,3 +17,10 @@ node_modules/
 *.key
 *.p12
 *.pfx
+
+# Local Cloudflare/runtime metadata
+.wrangler/
+.dev.vars
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

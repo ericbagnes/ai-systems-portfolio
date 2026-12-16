@@ -1,0 +1,51 @@
+# DigiPrime Command Center
+
+A deployed, conversation-led application for building and trying a business email workflow.
+
+**[Open the live app](https://app.digiprime.ai/)** · [Architecture](ARCHITECTURE.md) · [Workflow engine](journey-engine.mjs) · [Cloud API](cloud-worker.mjs) · [Regression tests](cloud.test.mjs)
+
+## Try it in a few minutes
+
+1. Open the app and choose **Open your demo workspace**. No password or payment is required.
+2. Choose **Use a fictional example**, name your Command Center, and confirm the business information and desired outcome.
+3. Choose **Build my system**. The backend builds the email/CRM configuration and runs five safeguards automatically.
+4. Review an actual example reply and confirm **This matches my outcome**.
+5. Try an inquiry in **Activity & approvals**, or prepare the next steps in **Connections**.
+
+The interface is ready for visitors to use. Production member accounts, subscriptions and external business connections are not active. Use fictional data: demo workspaces expire after 24 hours and never deliver real customer emails.
+
+## What is implemented
+
+- A branded public entrance and conversation-centered workspace with business setup, activity, approvals and connection planning.
+- Separate SQLite-backed Cloudflare Durable Objects for visitor workspaces, signed Secure/HttpOnly sessions, CSRF protection and route-method enforcement.
+- Versioned email assistant, customer records and one scheduled follow-up. Drafts require approval; repeated events and approvals do not duplicate delivery records; a reply stops follow-up.
+- One build action that runs five execution checks and presents the business result for member review. Changed requirements invalidate prior evidence and acceptance.
+- State-aware workflow commands through chat or buttons. Navigation and next-step guidance come from saved state rather than a model inventing controls.
+- Bounded Groq Free chat for general questions, with per-workspace limits and a shared quota coordinator. There is no paid-model fallback in the deployed visitor app.
+- A persisted connection plan and an assisted-connection request that opens an email draft for the visitor to review and send themselves.
+
+## Run locally
+
+Node 24+ is required. No npm packages, provider credentials or paid calls are needed for the local workflow and regression suite.
+
+```sh
+cd apps/digiprime-command-center
+npm test
+npm start
+```
+
+Open **http://127.0.0.1:4178** and choose **Open a private test workspace**. The local adapter supports test accounts and separate private sessions. General model chat is optional; the guided workflow commands work without an API key. The local server deliberately rejects other hosts and should not be exposed publicly.
+
+The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare account, domain configuration and server-side `SESSION_SECRET` and `GROQ_API_KEY` before deploying a fork. Never put credentials in source or browser JavaScript. Local runtime files belong in ignored `.state/` and `.wrangler/` directories.
+
+## Verification
+
+The 18 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
+
+The live application was separately checked on December 16, 2026: full guided journey, automatic build checks, persisted acceptance and connection plan, and exact deployed assets. Earlier live checks also verified an actual Groq response and a real scheduled follow-up alarm. Browser automation was unavailable for a fresh visual walkthrough of the latest member redesign; automated checks are not a substitute for that review.
+
+## Current boundary
+
+This is a working public demo with a real interface, backend records and cloud execution. Calendar, lead sourcing, voice, website and finance builders remain planned. It does not establish live customer delivery, production subscription billing, managed member identity/recovery or a complete autonomous full-stack development service. Live business operation requires authorized integrations, real-account checks and member approval.
+
+Built by [Eric Bagnes](https://github.com/ericbagnes) for [DigiPrime](https://digiprime.ai/). Fonts: JetBrains Mono and Public Sans; their licenses are included in `public/assets/fonts/licenses/`.

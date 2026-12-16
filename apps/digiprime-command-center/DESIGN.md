@@ -1,0 +1,23 @@
+# DigiPrime member workspace
+
+Operate mode. A business owner knows the outcome but should not need to understand workflow engineering, run checks manually, or infer a missing next step. Preserve DigiPrime's forest green and teal, JB Mono headings and Public Sans body/controls. No public pricing.
+
+## Conversation-led member area
+
+The member requested a ChatGPT-style app. Replace the former numbered seven-screen checklist and narrow right-side chat with a quiet central conversation and compact left workspace rail. Navigation: Conversation, Activity & approvals, Business details, Connections. Keep the visible executable systems to email/follow-ups and customer records. New builders remain planned.
+
+Use a white conversation canvas, a soft green-gray rail, restrained teal actions, readable message measure and a fixed bottom composer. Business questions appear as focused inline forms in the conversation, with a single prescribed next decision. Do not present technical check execution as work for the member. No decorative metrics, fake progress bars or fake activity.
+
+## Guided journey
+
+Collect company details, system identity/logo, and desired business behavior. Present the plan in business language. Build my system executes configuration plus five actual checks as one backend command. Explain why safeguards matter. Show an actual example draft and put detailed execution evidence behind a native disclosure. Ask whether the business result matches the goal. After confirmation, offer an example inquiry and an actual saved connection plan. The connection request opens an email draft; do not claim it sends or connects accounts.
+
+Journey state and actions are computed from saved profile, current build, actual checks and accepted hash. The assistant must use actual actions. Ground navigation/status questions deterministically; never invent buttons or ask accepted members to repeat acceptance. Existing accepted demo builds continue in their accepted state after reload.
+
+## Responsive behavior
+
+Wide screens keep a 240px rail and centered 780px content measure. Intermediate screens reduce the rail and side padding. At640px or below, the rail becomes a compact horizontal navigation; the composer remains below the scrolling conversation. Stack actions and make fields16px on narrow screens. Preserve keyboard focus, validation, native details, disabled/busy states and noindex member routes.
+
+## Public entrance
+
+Retain the previously approved forest-green split entrance, branded sandbox workflow preview and focused demo action. Extended demo details remain in an accessible disclosure. Main website header/footer link into the app. All demo limitations remain explicit; real business operation requires authorized connections and real-account checks.

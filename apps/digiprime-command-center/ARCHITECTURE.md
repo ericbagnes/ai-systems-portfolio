@@ -1,0 +1,42 @@
+# Architecture and execution boundaries
+
+## Deployed visitor application
+
+```mermaid
+flowchart LR
+  A[Member interface] --> B[Worker: origin, method and session checks]
+  B --> C[Workspace Durable Object]
+  C --> D[SQLite profile, build, messages and evidence]
+  C --> E[Validated workflow commands]
+  E --> F[Configuration plus automatic checks]
+  E --> G[Approval drafts and customer records]
+  G --> H[Cloud alarm: one follow-up]
+  C --> I[Shared quota coordinator]
+  I --> J[Bounded Groq Free chat]
+```
+
+The browser never receives provider credentials. A signed visitor cookie identifies one workspace; the public Worker routes only to that workspace's Durable Object. Writes require a matching Origin, a request header and the session's CSRF token. Visitor data expires after 24 hours; leaving a workspace revokes access and schedules deletion. The public application is intentionally noindex.
+
+## Authoritative journey
+
+`public/journey.js` derives the current phase from persisted business information, build status, test hash and acceptance hash. `journey-engine.mjs` executes an allowlist of commands: build/check, result acceptance, example inquiry, status and connection-plan preparation. Requests have replay protection; identical build requests return the prior result rather than building again.
+
+The build produces a versioned configuration for the supported email/CRM foundation. Checks exercise real database records. Member confirmation is separate from automated safeguards: a passing test does not prove the customer's custom business criteria or production readiness. Edits invalidate evidence and acceptance; connection plans for stale versions are not presented as current.
+
+## AI and execution
+
+Navigation/status questions and supported workflow commands use deterministic state and validated operations. General questions go to a bounded model call with business context and actual record summaries. A model response cannot execute arbitrary code, connect accounts or send messages. The UI renders escaped text with a small safe formatting subset.
+
+The free-model path limits context, output and attempted replies. A global coordinator reserves conservative token capacity before dispatch; there is no paid fallback. Hosting/provider free-plan capacity remains finite. Model output still requires evaluation; prompt instructions alone are not proof against every hallucination.
+
+## Delivery and scheduling
+
+An inquiry creates a customer record and approval draft. Approval creates a demo outbox record and schedules one follow-up. Replay and repeat approval are idempotent; a reply stops queued and already-drafted follow-ups. Durable Object alarms run without depending on an open browser or the developer's Mac. No external email delivery occurs.
+
+## Local adapter
+
+`serve.mjs` and `api.mjs` provide a Node24/SQLite local test server. Local test accounts use salted scrypt hashes and HttpOnly sessions. The same execution engine is shared with the cloud adapter. The local server binds to127.0.0.1 and is not a production hosting arrangement.
+
+## Production work remaining
+
+Managed member identity/recovery, provider OAuth and credential vaulting, live integrations, subscriptions, operational monitoring, backups/restore verification and real-account acceptance. The visitor app's accepted demo state cannot activate production delivery.

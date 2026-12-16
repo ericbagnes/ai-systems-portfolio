@@ -1,0 +1,47 @@
+{
+  "name": "digiprime-command-center",
+  "main": "cloud-worker.mjs",
+  "compatibility_date": "2026-10-13",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEMO_WORKSPACE",
+        "class_name": "DemoWorkspace"
+      },
+      {
+        "name": "DEMO_QUOTA",
+        "class_name": "DemoQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "demo-v1",
+      "new_sqlite_classes": [
+        "DemoWorkspace",
+        "DemoQuota"
+      ]
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "DEMO_RATE_LIMITER",
+      "namespace_id": "6141202611",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
+  "routes": []
+}

@@ -1,0 +1,35 @@
+# DigiPrime Command Center
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Business owners who know the result they want but need guidance defining, connecting, building and operating the systems to accomplish it.
+
+## Product Purpose
+
+A branded member area intended for app.digiprime.ai. Guide each business through an ordered setup, gather requirements and acceptance criteria, connect authorized accounts, build, test, obtain acceptance and operate its own named Command Center.
+
+## Product Principles
+
+- Start with a prescribed setup step, not an open-ended question or empty chat.
+- Ask for a company logo; offer help developing one when absent.
+- Members can name their Command Center.
+- Show prerequisites, next steps, test evidence and unresolved blockers.
+- Activation requires real integration tests and member acceptance; a prototype demonstration is not production evidence.
+
+## Brand Commitments
+
+Inherit DigiPrime: JB Mono headings, Public Sans body and controls, teal accents. Use the existing website typography source when assembling assets.
+
+## Capabilities and Constraints
+
+The cloud-hosted visitor application has separate persistent workspaces, signed expiring sessions, guided business setup, a versioned email/CRM/follow-up foundation, automatic safeguard checks, outcome confirmation, bounded general AI chat and a saved connection plan. It does not deliver real customer email or activate production business connections. Other builders remain planned. The public interface shows no membership price.
+
+## Seamless member journey — December16,2026
+
+The product owner rejected the checklist-shaped member area and manual Testing step. The member should see a prescribed conversation, a build plan and the demonstrated business result. Configuration plus safeguard checks run together. The member reviews an example response and confirms the desired outcome; technical evidence is optional detail. Conversation is the primary workspace, with Activity & approvals, Business details and Connections one click away. Authoritative saved state determines the next step. Workflow chat commands execute only allowlisted backend actions with tenant authorization, CSRF, request replay protection and phase checks. The public demo still does not connect real business accounts or activate live delivery. A saved connection plan and reviewed email handoff replace the former dead end.

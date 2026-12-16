@@ -4,10 +4,19 @@ I build business workflows with Claude Code, Codex, Python, JavaScript and APIs.
 
 Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working remotely.
 
+## Try the live Command Center
+
+**[Open app.digiprime.ai](https://app.digiprime.ai/)** · **[Review the application source](apps/digiprime-command-center/README.md)**
+
+A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 18 focused regression tests.
+
+The app is ready for visitor testing and assisted membership enquiries. Real customer email delivery, production member accounts and subscriptions remain inactive. Use fictional information; visitor workspaces expire after 24 hours.
+
 ## Start here
 
 | Build | In plain language | What you can inspect |
 |---|---|---|
+| [DigiPrime Command Center](apps/digiprime-command-center/README.md) | Build and try an email/customer workflow through a guided conversation. | Live interface, cloud backend, automatic safeguards, approvals and runnable tests. |
 | [Agentic Operations OS](https://github.com/ericbagnes/agentic-ops-os) | Turn incoming support messages into tracked cases, draft a response and route risky actions to a person. | Runnable synthetic pipeline, state machine, evaluation harness and dashboard. |
 | [Security assessment engine](apps/digiprime-security-assessor/README.md) | Turn supplied security evidence into prioritized findings and compare a retest without treating missing evidence as a fix. | Original Python CLI, saved-report importers, synthetic fixtures and adversarial tests. |
 | [Retention analytics](docs/retention.md) | Identify which email journey is losing performance, keeping currencies and comparison periods separate. | Deterministic calculations, fictional data generator and reproducible tests. |
@@ -15,7 +24,7 @@ Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working 
 | [Website request controls](docs/web-security.md) | Reject hostile or oversized form requests before a business integration receives them. | Origin/type checks, streaming body limits, rate-limiter failure handling and tests. |
 | [Secret publication guard](SECURITY.md) | Block credential paths and detected secrets before commits and pushes. | Checksum-pinned scanner, real Git hooks, history scans and adversarial gate tests. |
 
-**For a quick technical review:** start with the assessment engine and retention analytics, run the checks below, then inspect the agentic pipeline. These show scope validation, data handling, business calculations, approval boundaries and evaluation.
+**For a quick technical review:** try the live Command Center, then inspect its workflow engine and cloud tests. The assessment engine, retention analytics and agentic pipeline provide further examples of data handling, approval boundaries and evaluation.
 
 ## What I have built and accomplished
 
@@ -68,6 +77,6 @@ I use WAT: workflows define the task, agents coordinate decisions, and tools exe
 
 ## Scope and evidence
 
-This is a curated public export of original implementation excerpts, with fresh history and fictional fixtures. It contains no production credentials, private dashboards, customer records or private Command Center history. The [source manifest](SOURCE_MANIFEST.json) fingerprints the exported source files and identifies the fictional-URL adaptation. [Verification](docs/verification.md) records what was run against this export. The [capability boundaries](docs/capabilities.md) explain what is implemented and what remains a demonstration.
+This is a curated public export containing a self-contained Command Center application and original implementation excerpts, with fresh history and fictional fixtures. It contains no production credentials, private dashboards, customer records or private Command Center history. The [source manifest](SOURCE_MANIFEST.json) fingerprints the exported source files and identifies the fictional-URL adaptation. [Verification](docs/verification.md) records what was run against this export. The [capability boundaries](docs/capabilities.md) explain what is implemented and what remains a demonstration.
 
 Contact: [DigiPrime](https://digiprime.ai) · [GitHub](https://github.com/ericbagnes)

@@ -1,0 +1,24 @@
+/* Homepage typography is the site-wide authority. Keep headings and prose distinct. */
+@font-face {
+  font-family: 'JB Mono';
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/jb-mono.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/public-sans.woff2') format('woff2');
+}
+:root {
+  --mono: 'JB Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: 'Public Sans', -apple-system, 'Segoe UI', sans-serif;
+  --heading: var(--mono);
+}
+body { font-family: var(--sans); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--heading); }
+button, input, select, textarea { font-family: var(--sans); }
+pre, code, kbd, samp { font-family: var(--mono); }

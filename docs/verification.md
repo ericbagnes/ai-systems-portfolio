@@ -22,3 +22,11 @@ The fresh **mock** run scored 80% category accuracy on 10 hand-authored classifi
 Published implementation excerpts were selected by an explicit source allowlist. Their fingerprints are recorded in `SOURCE_MANIFEST.json`; third-party product URLs in retention fixtures were replaced with reserved fictional URLs. New portfolio explanations, tests and CI configuration were reviewed along with the Git index. Generated reports, local databases, scanner binaries, virtual environments and operational state are ignored and excluded from commits.
 
 Credential scanning is a publication control, not proof that arbitrary private files would be safe to publish. No private Command Center history is included. Public engineering case studies are contextual references, not a fresh audit of current production health.
+
+## Command Center application — December 16, 2026
+
+The exported application has 18 deterministic tests covering workflow execution, approvals, duplicate prevention, reply cancellation, stale builds, tenant authorization, CSRF, signed expiring sessions, quotas and a complete guided build-to-result journey. Tests use temporary databases and mocked model responses.
+
+Separate live checks at app.digiprime.ai exercised the new guided phases, one-action build plus five safeguards, replay protection, accepted-state persistence, next-step guidance and a saved connection plan. No model call or external email was required for that end-to-end check. Earlier live checks verified an actual Groq reply and cloud follow-up alarm. The latest member redesign did not receive a fresh visual browser walkthrough because computer automation was unavailable.
+
+Executable application source and browser assets are exported unchanged. The deployment configuration omits the production account identifier and domain route so another developer must supply their own hosting configuration. No runtime databases, chats, customer records, credentials, private repository history or deployment state are exported.
