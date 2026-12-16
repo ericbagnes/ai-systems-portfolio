@@ -43,4 +43,8 @@ Managed member identity/recovery, provider OAuth and credential vaulting, live i
 
 ## Application authorization
 
-access.mjs owns the default-deny route/action permission map. The public Worker supplies workspace identity from the verified session and overwrites untrusted identity headers. The workspace object verifies that identity, loads its server-owned visitor role, and checks permissions before work. Visitor roles cannot call production or privileged operations. Session creation fails when signing or rate protection is incomplete. Bounded audit records contain canonical operation/outcome metadata only. This is not production member authentication or MFA; see SECURITY.md.
+access.mjs owns the default-deny route/action permission map. The public Worker supplies workspace identity from the verified session and overwrites untrusted identity headers. The workspace object verifies that identity, loads its server-owned visitor role, and checks permissions before work. Visitor roles cannot call production or privileged operations. Session creation fails when signing or rate protection is incomplete. Bounded audit records contain canonical operation/outcome metadata only. Invitation-only email identity and server-verified Turnstile now precede visitor workspace creation; this is not MFA or production business activation. See SECURITY.md.
+
+## Identity gate
+
+AuthGate is a separate SQLite Durable Object for code challenges, opaque session hashes, stable account IDs, delivery budgets and one-use CAPTCHA hashes. The Worker alone forwards trusted identity to workspace objects. Each object checks its stored owner against that identity; `/api/me` treats an unavailable old workspace as absent without exposing its records. Server-owned email/service grants are rechecked on each request. No credentials are shipped to the browser. Real widget keys and a human CAPTCHA/email-code walkthrough are still required for live positive authentication evidence.

@@ -2,7 +2,7 @@
 
 ## Current identity boundary
 
-The public app issues an expiring **visitor** session for a fictional-data demo. It does not authenticate a production member identity. Production sign-in, SSO and MFA are not enabled; member/admin privileges and real customer delivery remain denied.
+The public app requires an invited email identity before creating an expiring fictional-data workspace. Both requesting and verifying the email code require server-verified Cloudflare Turnstile (hostname, action, age and one-time use). Missing configuration fails closed. Email identity does not enable production business delivery, subscription verification, SSO or MFA.
 
 ## Enforced controls
 
@@ -20,6 +20,10 @@ These are application-level demo permissions, not a configured Google Cloud IAM 
 
 ## Verification
 
-The 27 focused checks include forged/expired sessions, workspace isolation, client role escalation, forged workspace headers, denied privileged routes, read-only permissions, missing rate protection, weak signing configuration and malformed transport requests. Dental CRM operations also enforce workspace ownership, CSRF, bounded updates, replay protection, fictional email domains, provider collision checks and cancellation of pending reminders. Live checks are recorded separately; no credential values or cookies are written into reports.
+The focused checks include forged/expired sessions, workspace isolation, client role escalation, forged workspace headers, denied privileged routes, read-only permissions, missing rate protection, weak signing configuration and malformed transport requests. Dental CRM operations also enforce workspace ownership, CSRF, bounded updates, replay protection, fictional email domains, provider collision checks and cancellation of pending reminders. Live checks are recorded separately; no credential values or cookies are written into reports.
 
 Report security issues privately through [DigiPrime](https://digiprime.ai/). Never include credentials in a public issue.
+
+## Email identity and service grants
+
+A private server directory assigns enabled email addresses to services. Six-digit codes expire after ten minutes, allow at most five guesses and are consumed atomically. Only an HMAC of each code is stored. Opaque eight-hour identity cookies are Secure, HttpOnly and SameSite Strict; only their SHA-256 hashes are stored. Revocation and service grants are checked on each request. Workspaces bind to stable server-owned account IDs. Per-IP/email request limits, a cooldown and a daily mail budget bound delivery; failed or ambiguous delivery is not automatically retried. Expired auth records are cleaned on requests and alarms. Account IDs persist to retain ownership continuity. Tests mock providers; successful real CAPTCHA and email delivery are not yet verified.

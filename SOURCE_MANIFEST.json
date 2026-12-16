@@ -93,17 +93,17 @@
   },
   {
     "path": "apps/digiprime-command-center/DESIGN.md",
-    "sha256": "b633ee56c17d50dc6f03927ebf6ccf8b19cb3b8fdd2c9681853f1ccb53696a9e",
+    "sha256": "bac13b4ffe4eef331fc6809333043adb82d5d3fe499811ee84afa6396af58a4f",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/cloud-worker.mjs",
-    "sha256": "dcfb7f456b3dd2ca440e76c8c37f4d1e20c2dac88451c3c5fec4ba5752470b4d",
+    "sha256": "d0d4f6b83775c6c30e21a37cfe1c06977b076e3f53cd6ad7ae59ebbccde531bb",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/package.json",
-    "sha256": "3a65d9a4d3150c9fdd2d9ffc42fc5ded136d9efdf5345ada0117b63226757629",
+    "sha256": "6b91b3010c1fe27018fd82becee78f02a5384648fe9d4ffc57687a9ae3c2c1ed",
     "transformations": []
   },
   {
@@ -168,7 +168,7 @@
   },
   {
     "path": "apps/digiprime-command-center/README.md",
-    "sha256": "faef5af09b383e993cb74886e36d711782be5d674ce5c5bbddb68b9eeec28921",
+    "sha256": "3b5f6e67c8ae2c6b7fa22334e3ead522abdfe980f0907f8407d8cf031c990711",
     "transformations": []
   },
   {
@@ -188,19 +188,19 @@
   },
   {
     "path": "apps/digiprime-command-center/wrangler.jsonc",
-    "sha256": "8708c319b196c7dc2aa7da5fd28dcc467d9ba58b88a3da3674adee050cf9390b",
+    "sha256": "fa38503155a17eb1268b8f2be4ababf8a9dd69a557e1d8accb928bd7bd2dc47c",
     "transformations": [
-      "Omit production account identifier and custom-domain routes; retain portable Worker bindings and migrations."
+      "Remove account ID and production custom-domain routes; provide own deployment configuration."
     ]
   },
   {
     "path": "apps/digiprime-command-center/ARCHITECTURE.md",
-    "sha256": "1ebe2396dc18c63d1265be49ac5783d0019abb9dc86d20bf12408edbf0de9aa5",
+    "sha256": "14cca89fe0e83c531949e6a9ddc4c5e309ec9590b48209e429012daa27c3c98c",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/PRODUCT.md",
-    "sha256": "d27141123008a089a7241eadfc865d0499b007a560ba69ecf2136ec87a04e67d",
+    "sha256": "a0527d3fac365cbab083e0af7d54d5da8e5c026088856b9e34a1c72eaf458b33",
     "transformations": []
   },
   {
@@ -210,7 +210,7 @@
   },
   {
     "path": "apps/digiprime-command-center/cloud.test.mjs",
-    "sha256": "08254a13e901f5f7ba4891f7d396e51677a41df33c46504278859d6190789ba1",
+    "sha256": "dc91abb8317565118532e4336cffb6f31fd22f6043396377fdce06ff390b01de",
     "transformations": []
   },
   {
@@ -220,7 +220,7 @@
   },
   {
     "path": "apps/digiprime-command-center/SECURITY.md",
-    "sha256": "f59d8ba86a928fe6c8be6f432cd992b37783703001aefd3e3418e2d76a08caa1",
+    "sha256": "7f440023194591ba52645c0ea76328710481d17a9324c41b17954681e9a380e6",
     "transformations": []
   },
   {
@@ -255,12 +255,12 @@
   },
   {
     "path": "apps/digiprime-command-center/public/portal.js",
-    "sha256": "bb162d487b1911d1eec7216c1943f7cb1bc9f9551d0f76db552577d891e84fcb",
+    "sha256": "bbc34cad66c61e48714f92a9df03d0a34f945a9be1eba96ec3ab440fea526cd1",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/portal.css",
-    "sha256": "6fb73741f87eb752540eaeb01f54eb63e3b184d64a85b03036f4e4a01645ab4f",
+    "sha256": "89716d74eb612073cf44cb3b8c5db1557fa8aa27c04ed17eaa0a9652d57cf671",
     "transformations": []
   },
   {
@@ -271,6 +271,21 @@
   {
     "path": "apps/digiprime-command-center/public/service-switcher.css",
     "sha256": "c2316a3c0e7b914eb1357dd00f7ebac25f6bbe4e7e7a8e26e987ed622834a14d",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/auth.mjs",
+    "sha256": "1f59db05cc4a5c7c68dfdd6519889bdcc3af356b0a9eb7500baf4edeb013552b",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/auth.test.mjs",
+    "sha256": "20088800fde10c7a41515cca29de04785669ca19607e2d9d2d3d9cbe691f6d71",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/sign-in.js",
+    "sha256": "579485254d2edcbb6b4e7db30d3193eaf5b352ce6e7e33acdd7e8dc3212aed02",
     "transformations": []
   }
 ]

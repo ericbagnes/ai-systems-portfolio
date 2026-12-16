@@ -21,6 +21,10 @@
       {
         "name": "DEMO_QUOTA",
         "class_name": "DemoQuota"
+      },
+      {
+        "name": "AUTH_GATE",
+        "class_name": "AuthGate"
       }
     ]
   },
@@ -30,6 +34,12 @@
       "new_sqlite_classes": [
         "DemoWorkspace",
         "DemoQuota"
+      ]
+    },
+    {
+      "tag": "auth-v1",
+      "new_sqlite_classes": [
+        "AuthGate"
       ]
     }
   ],

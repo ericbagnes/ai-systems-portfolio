@@ -6,13 +6,13 @@ A deployed, conversation-led application for building and trying a business emai
 
 ## Try it in a few minutes
 
-1. Open the shared DigiPrime entrance, choose **Try a workspace**, and select a fictional preview account. No password or payment is required. The multi-service account opens a hub; a single-service account opens its assigned workspace.
+1. Open the shared DigiPrime sign-in page. An invited email, a server-verified CAPTCHA and a single-use email code are required. Multiple assigned services open a hub; a single service opens its workspace. Missing security configuration keeps access locked.
 2. Choose **Use a fictional example**, name your Command Center, and confirm the business information and desired outcome.
 3. Choose **Build my system**. The backend builds the email/CRM configuration and runs five safeguards automatically.
 4. Review an actual example reply and confirm **This matches my outcome**.
 5. Try an inquiry in **Activity & approvals**, or prepare the next steps in **Connections**.
 
-The interface is ready for visitors to use. Production member accounts, subscriptions and external business connections are not active. Use fictional data: demo workspaces expire after 24 hours and never deliver real customer emails.
+The entrance now enforces invitation-only email identity. Real Turnstile keys must be configured before sign-in can work. Paid subscriptions and external business connections are not active. Use fictional data: demo workspaces expire after 24 hours and never deliver real customer emails.
 
 ## What is implemented
 
@@ -36,11 +36,11 @@ npm start
 
 Open **http://127.0.0.1:4178** and choose **Open a private test workspace**. The local adapter supports test accounts and separate private sessions. General model chat is optional; the guided workflow commands work without an API key. The local server deliberately rejects other hosts and should not be exposed publicly.
 
-The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare account, domain configuration and server-side `SESSION_SECRET` and `GROQ_API_KEY` before deploying a fork. Never put credentials in source or browser JavaScript. Local runtime files belong in ignored `.state/` and `.wrangler/` directories.
+The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare account, domain configuration and server-side `SESSION_SECRET`, `GROQ_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `BREVO_API_KEY`, `AUTH_SENDER_EMAIL` and a private `MEMBER_ACCESS_DIRECTORY` JSON array of enabled email/service grants before deploying a fork. Never put credentials in source or browser JavaScript. Local runtime files belong in ignored `.state/` and `.wrangler/` directories.
 
 ## Verification
 
-The 27 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
+The focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
 
 The live application was separately checked on December 16, 2026: full guided journey, automatic build checks, persisted acceptance and connection plan, and exact deployed assets. Earlier live checks also verified an actual Groq response and a real scheduled follow-up alarm. Browser automation was unavailable for a fresh visual walkthrough of the latest member redesign; automated checks are not a substitute for that review.
 
@@ -59,3 +59,7 @@ The public app assigns a restricted visitor role on the server and denies member
 This is a working public demo with a real interface, backend records and cloud execution. Calendar, lead sourcing, voice, website and finance builders remain planned. It does not establish live customer delivery, production subscription billing, managed member identity/recovery or a complete autonomous full-stack development service. Live business operation requires authorized integrations, real-account checks and member approval.
 
 Built by [Eric Bagnes](https://github.com/ericbagnes) for [DigiPrime](https://digiprime.ai/). Fonts: JetBrains Mono and Public Sans; their licenses are included in `public/assets/fonts/licenses/`.
+
+## Sign-in verification boundary
+
+Authentication tests mock CAPTCHA and transactional email providers; they send no real email. They verify single-use codes and CAPTCHA tokens, failed guesses, replay/concurrent requests, session revocation, directory removal, provider outages, direct-link blocking and account-bound workspace recovery. A successful live human CAPTCHA and email-code walkthrough remains required after configuration. Cloudflare Turnstile is the bot check; this is not Google reCAPTCHA or MFA. The local adapter is for workflow development and does not implement the cloud identity boundary.

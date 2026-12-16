@@ -1,0 +1,73 @@
+// Passwordless, invitation-only identity gate. Never log codes, tokens or provider responses.
+const HOUR=3600000,MINUTE=60000;
+const fail=(message,status=400)=>Object.assign(new Error(message),{status});
+const output=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
+const encode=new TextEncoder();
+const token=()=>{const bytes=crypto.getRandomValues(new Uint8Array(32));return Buffer.from(bytes).toString('base64url');};
+async function digest(value){return Buffer.from(await crypto.subtle.digest('SHA-256',encode.encode(value))).toString('hex');}
+async function hmacKey(secret){return crypto.subtle.importKey('raw',encode.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
+function members(env){try{const list=JSON.parse(env.MEMBER_ACCESS_DIRECTORY||'[]');return Array.isArray(list)?list:[];}catch{return [];}}
+function member(env,email){return members(env).find(row=>row.email?.toLowerCase()===email&&row.enabled===true&&Array.isArray(row.services)&&row.services.every(s=>['command-center','dental'].includes(s)));}
+export function authConfigured(env){return !!(env.SESSION_SECRET?.length>=32&&env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY?.length>=16&&env.BREVO_API_KEY?.length>=16&&env.AUTH_SENDER_EMAIL&&members(env).length&&!/^[123]x0{8}/.test(env.TURNSTILE_SITE_KEY)&&!/^[123]x0{8}/.test(env.TURNSTILE_SECRET_KEY));}
+export function authConfig(env){return {memberSignInEnabled:authConfigured(env),captchaProvider:'Cloudflare Turnstile',siteKey:authConfigured(env)?env.TURNSTILE_SITE_KEY:null,status:authConfigured(env)?'email_code_sign_in':'security_setup_required'};}
+export function accessCookie(value,clear=false){return `__Host-dp_access=${value}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=${clear?0:28800}`;}
+export function accessToken(request){return (request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('__Host-dp_access='))?.slice(17)||'';}
+export async function verifiedIdentity(env,request){
+ if(!env.AUTH_GATE)return {authenticated:false};
+ const response=await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth/identity',{method:'POST',body:JSON.stringify({token:accessToken(request)})});
+ if(!response.ok)return {authenticated:false};return response.json();
+}
+export class AuthGate{
+ constructor(ctx,env){this.ctx=ctx;this.env=env;ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,email TEXT NOT NULL,emailhash TEXT NOT NULL,codehash TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0,delivered INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL,email TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_accounts(email TEXT PRIMARY KEY,id TEXT NOT NULL); CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS captcha_uses(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_requests(id TEXT PRIMARY KEY,challenge TEXT NOT NULL,expires INTEGER NOT NULL)');}
+ rows(sql,...values){return this.ctx.storage.sql.exec(sql,...values).toArray();}
+ sql(sql,...values){return this.ctx.storage.sql.exec(sql,...values);}
+ cleanup(){const now=Date.now();for(const table of ['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests'])this.sql(`DELETE FROM ${table} WHERE expires < ?`,now);}
+ async schedule(){const rows=this.rows('SELECT min(expires) AS next FROM (SELECT expires FROM auth_codes UNION ALL SELECT expires FROM auth_sessions UNION ALL SELECT expires FROM auth_limits UNION ALL SELECT expires FROM captcha_uses UNION ALL SELECT expires FROM auth_requests)');if(rows[0]?.next)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,rows[0].next));}
+ async alarm(){this.cleanup();await this.schedule();}
+ limit(key,max,period){const row=this.rows('SELECT * FROM auth_limits WHERE bucket=?',key)[0],now=Date.now();if(row&&row.expires>now){if(row.n>=max)throw fail('Too many sign-in attempts. Please try again later.',429);this.sql('UPDATE auth_limits SET n=n+1 WHERE bucket=?',key);}else this.sql('INSERT OR REPLACE INTO auth_limits VALUES(?,?,?)',key,1,now+period);}
+ async captcha(value,ip){
+  if(typeof value!=='string'||!value||value.length>2048)throw fail('Complete the security check before continuing.',403);
+  const hash=await digest(value);
+  this.ctx.storage.transactionSync(()=>{if(this.rows('SELECT hash FROM captcha_uses WHERE hash=?',hash)[0])throw fail('That security check was already used. Please complete a new one.',403);this.sql('INSERT INTO captcha_uses VALUES(?,?)',hash,Date.now()+10*MINUTE);});
+  await this.schedule();
+  let result;
+  try{const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:this.env.TURNSTILE_SECRET_KEY,response:value,remoteip:ip}),signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error();result=await response.json();}catch{throw fail('The security check is unavailable. Please try again later.',503);}
+  const age=Date.now()-Date.parse(result.challenge_ts);
+  if(result.success!==true||result.hostname!=='app.digiprime.ai'||result.action!=='login'||!Number.isFinite(age)||age< -60000||age>5*MINUTE)throw fail('The security check expired or was rejected. Please try a new check.',403);
+ }
+ async fetch(request){try{
+  const route=new URL(request.url).pathname,data=await request.json();this.cleanup();
+  if(route==='/identity'){
+   if(typeof data.token!=='string'||!/^[\w-]{43}$/.test(data.token))return output({authenticated:false});
+   const row=this.rows('SELECT * FROM auth_sessions WHERE hash=? AND expires>?',await digest(data.token),Date.now())[0],approved=row?member(this.env,row.email):null;
+   return output(row&&approved?{authenticated:true,accountId:row.account,email:row.email,services:approved.services,expires:row.expires}:{authenticated:false});
+  }
+  if(route==='/logout'){if(typeof data.token==='string')this.sql('DELETE FROM auth_sessions WHERE hash=?',await digest(data.token));return output({ok:true});}
+  if(!authConfigured(this.env))throw fail('Secure sign-in is not configured yet. Access remains locked.',503);
+  if(!['/request-code','/verify-code'].includes(route))throw fail('Not found.',404);
+  const ip=String(request.headers.get('X-Login-IP')||'');if(!ip)throw fail('Sign-in protection is unavailable.',503);
+  const ipHash=await digest(ip);this.ctx.storage.transactionSync(()=>this.limit('attempt:'+ipHash,20,HOUR));
+  await this.captcha(data.captchaToken,ip);
+  if(route==='/request-code'){
+   const email=String(data.email||'').trim().toLowerCase(),rid=String(data.requestId||'');
+   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[\w-]{8,80}$/.test(rid))throw fail('Enter your invited business email and try again.');
+   const emailHash=await digest(email),requestKey=emailHash+':'+rid,prior=this.rows('SELECT challenge FROM auth_requests WHERE id=?',requestKey)[0];
+   if(prior)return output({ok:true,challengeId:prior.challenge,message:'If this email has access, a sign-in code is on its way.'});
+   let value;do{value=crypto.getRandomValues(new Uint32Array(1))[0];}while(value>=4294000000);const code=String(value%1000000).padStart(6,'0'),id=crypto.randomUUID();
+   const codehash=Buffer.from(await crypto.subtle.sign('HMAC',await hmacKey(this.env.SESSION_SECRET),encode.encode(id+':'+emailHash+':'+code))).toString('base64url');
+   this.ctx.storage.transactionSync(()=>{this.limit('mail-ip:'+ipHash,5,HOUR);this.limit('mail:'+emailHash,3,HOUR);this.limit('cooldown:'+emailHash,1,MINUTE);if(member(this.env,email))this.limit('mail-global',100,24*HOUR);this.sql('UPDATE auth_codes SET used=1 WHERE emailhash=?',emailHash);this.sql('INSERT INTO auth_codes(id,email,emailhash,codehash,expires) VALUES(?,?,?,?,?)',id,email,emailHash,codehash,Date.now()+10*MINUTE);this.sql('INSERT INTO auth_requests VALUES(?,?,?)',requestKey,id,Date.now()+10*MINUTE);});
+   await this.schedule();
+   if(member(this.env,email)){
+    try{const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':this.env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({sender:{email:this.env.AUTH_SENDER_EMAIL,name:'DigiPrime'},to:[{email}],subject:'Your DigiPrime sign-in code',textContent:`Your DigiPrime sign-in code is ${code}. It expires in 10 minutes and can be used once. Never share this code. If you did not request it, ignore this email.`,tags:['digiprime-auth']}),signal:AbortSignal.timeout(15000)});if(response.status!==201)throw new Error();this.sql('UPDATE auth_codes SET delivered=1 WHERE id=?',id);}catch{this.sql('UPDATE auth_codes SET used=1 WHERE id=?',id);throw fail('We could not confirm code delivery. Please wait before requesting another code.',503);}
+   }
+   return output({ok:true,challengeId:id,message:'If this email has access, a sign-in code is on its way.'});
+  }
+  const id=String(data.challengeId||''),code=String(data.code||'');if(!/^[\w-]{36}$/.test(id)||!/^\d{6}$/.test(code))throw fail('Enter the six-digit code from your email.');
+  const row=this.ctx.storage.transactionSync(()=>{const value=this.rows('SELECT * FROM auth_codes WHERE id=?',id)[0];if(!value||value.used||!value.delivered||value.expires<Date.now()||value.attempts>=5)throw fail('The code is invalid or expired. Request a new code.',403);this.sql('UPDATE auth_codes SET attempts=attempts+1 WHERE id=?',id);return value;});
+  const valid=await crypto.subtle.verify('HMAC',await hmacKey(this.env.SESSION_SECRET),Buffer.from(row.codehash,'base64url'),encode.encode(id+':'+row.emailhash+':'+code));
+  const approved=member(this.env,row.email);if(!valid||!approved)throw fail('The code is invalid or expired. Request a new code.',403);
+  const raw=token(),hash=await digest(raw),expires=Date.now()+8*HOUR;
+  this.ctx.storage.transactionSync(()=>{const fresh=this.rows('SELECT * FROM auth_codes WHERE id=?',id)[0];if(!fresh||fresh.used||fresh.expires<Date.now()||fresh.attempts>5)throw fail('The code is invalid or expired. Request a new code.',403);this.sql('UPDATE auth_codes SET used=1 WHERE id=?',id);let account=this.rows('SELECT id FROM auth_accounts WHERE email=?',row.email)[0];if(!account){account={id:crypto.randomUUID()};this.sql('INSERT INTO auth_accounts VALUES(?,?)',row.email,account.id);}this.sql('INSERT INTO auth_sessions VALUES(?,?,?,?)',hash,account.id,row.email,expires);});
+  await this.schedule();return output({ok:true},200,{'Set-Cookie':accessCookie(raw)});
+ }catch(e){return output({error:e.status?e.message:'Sign-in could not be completed. Please try again later.'},e.status||503);}}
+}

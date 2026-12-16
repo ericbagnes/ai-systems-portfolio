@@ -19,4 +19,4 @@ jobs:
       - name: Run JavaScript checks
         run: npx --yes --package=node@24.18.0 -- node --test tests/retention.test.mjs tests/form-security.test.mjs
       - name: Run Command Center workflow, API and isolation checks
-        run: npx --yes --package=node@24.18.0 -- node --test apps/digiprime-command-center/setup.test.mjs apps/digiprime-command-center/backend.test.mjs apps/digiprime-command-center/cloud.test.mjs
+        run: npx --yes --package=node@24.18.0 -- node --test apps/digiprime-command-center/setup.test.mjs apps/digiprime-command-center/backend.test.mjs apps/digiprime-command-center/cloud.test.mjs apps/digiprime-command-center/auth.test.mjs
