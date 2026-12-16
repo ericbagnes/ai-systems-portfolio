@@ -1,3 +1,4 @@
+import {googleBinding} from './google-auth.mjs';
 import {AuthGate,authConfig,verifiedIdentity,accessToken,accessCookie} from './auth.mjs';
 export {AuthGate};
 import {initializeServices,createServiceMembership,servicesForPreset,enforceService,assignedServices,serviceSnapshot,selectService,serviceCatalog} from './services.mjs';
@@ -7,7 +8,7 @@ import {initializeJourney,journeySnapshot,runJourneyCommand,guidedIntent} from '
 import {initialState} from './public/setup.js';
 import {initializeSchema,workspace,saveProfile,buildConfiguration,requireBuilt,receiveInquiry,approveDraft,recordReply,processDue,runAcceptanceTests,expectedNextStep} from './engine.mjs';
 const DAY=86400000,MODEL='openai/gpt-oss-120b';
-const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
+const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Strict-Transport-Security':'max-age=31536000','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin-allow-popups','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://www.google.com/recaptcha/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 const json=(body,status=200,headers={})=>Response.json(body,{status,headers:{...security,...headers}});
 const cookie=value=>`__Host-cc_demo=${value}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400`;
 const error=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -33,10 +34,10 @@ export default {async fetch(request,env){
   const data=request.method==='POST'?await body(request):{};
   if(url.pathname.startsWith('/api/auth/')){
    if(!env.AUTH_GATE)throw error('Secure sign-in is unavailable. Access remains locked.',503);
-   if(Buffer.byteLength(JSON.stringify(data))>4096)throw error('Sign-in request is too large.',413);
-   const routes={'/api/auth/request-code':'/request-code','/api/auth/verify-code':'/verify-code','/api/auth/logout':'/logout','/api/auth/complete-onboarding':'/complete-onboarding'},route=routes[url.pathname];if(!route)throw error('Not found.',404);
-   const result=await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth'+route,{method:'POST',headers:{'X-Login-IP':request.headers.get('cf-connecting-ip')},body:JSON.stringify(['/logout','/complete-onboarding'].includes(route)?{token:accessToken(request)}:data)});
-   const response=new Response(result.body,{status:result.status,headers:{...Object.fromEntries(result.headers),...security}});
+   if(Buffer.byteLength(JSON.stringify(data))>(url.pathname==='/api/auth/google/verify'?8192:4096))throw error('Sign-in request is too large.',413);
+   const routes={'/api/auth/google/start':'/google/start','/api/auth/google/verify':'/google/verify','/api/auth/request-code':'/request-code','/api/auth/verify-code':'/verify-code','/api/auth/logout':'/logout','/api/auth/complete-onboarding':'/complete-onboarding'},route=routes[url.pathname];if(!route)throw error('Not found.',404);
+   const result=await env.AUTH_GATE.getByName('identity-v1').fetch('https://auth'+route,{method:'POST',headers:{'X-Login-IP':request.headers.get('cf-connecting-ip')},body:JSON.stringify(['/logout','/complete-onboarding'].includes(route)?{token:accessToken(request)}:route==='/google/verify'?{...data,binding:googleBinding(request)}:data)});
+   const response=new Response(result.body,{status:result.status,headers:result.headers});for(const [name,value] of Object.entries(security))response.headers.set(name,value);
    if(route==='/logout'){response.headers.append('Set-Cookie',accessCookie('',true));response.headers.append('Set-Cookie',cookie('')+'; Max-Age=0');}return response;
   }
   const identity=await verifiedIdentity(env,request);

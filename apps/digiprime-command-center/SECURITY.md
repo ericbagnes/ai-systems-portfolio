@@ -31,3 +31,7 @@ A private server directory assigns enabled email addresses to services. Six-digi
 ## Coverage and CAPTCHA provider selection
 
 The same identity, service membership, ownership, CSRF, rate, expiry and secret controls protect every user; there is no owner email bypass. Both implemented portals are granted privately to the owner. No reusable weak password has been enabled. These controls reduce risk and do not guarantee breach prevention. The optional reCAPTCHA v2 checkbox adapter validates hostname, age, single use and error-free success; over-quota responses fail closed even if the provider reports success. Unknown providers and standard test keys are rejected. First-use completion is derived from the opaque identity cookie, never a client-supplied account ID.
+
+## Google identity option
+
+Google sign-in uses pinned jose6.3.1 to validate RS256 provider tokens with fixed Google JWKS, expected issuer/client audience, expiration/issue time and verified authoritative email. A five-minute one-use nonce is bound to an opaque Secure/HttpOnly/SameSite Strict browser cookie; client-provided binding fields are ignored. Provider errors, unknown members and missing configuration fail closed. No CAPTCHA bypass is added to email-code login; Google provides a separately verified identity path with rate and membership checks. Google links, account IDs and onboarding flags are private persistent identity records. Browser policy permits Google sign-in popups; CSP allows only its required identity endpoints in addition to existing CAPTCHA providers.

@@ -26,10 +26,11 @@ The entrance now enforces invitation-only email identity. Real Turnstile keys mu
 
 ## Run locally
 
-Node 24+ is required. No npm packages, provider credentials or paid calls are needed for the local workflow and regression suite.
+Node 24+ is required. Run npm ci to install the pinned JOSE verification library. Provider credentials and paid calls are not needed for the local workflow and mocked regression suite.
 
 ```sh
 cd apps/digiprime-command-center
+npm ci
 npm test
 npm start
 ```
@@ -69,3 +70,11 @@ Authentication tests mock CAPTCHA and transactional email providers; they send n
 Returning members use the compact sign-in at `/`; new members can open `/?join=1` for access instructions, invitation activation and the reviewed email request. The initial workspace introduction is saved per verified account; later visits resume the selected workspace. `/?workspaces=1` opens the hub explicitly.
 
 Turnstile remains the default. To use Google reCAPTCHA v2 checkbox, privately set `AUTH_CAPTCHA_PROVIDER=recaptcha-v2`, `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` instead of Turnstile keys. Configure the widget for app.digiprime.ai. Test keys, wrong hostnames, expired tokens, replay, provider error and quota error responses are rejected. The interface loads only the selected provider widget. Real keys and a human walkthrough are still required. Password sign-in is not enabled; invited owners use the same email-code verification as other members. No weak owner password was saved.
+
+## Sign in with Google
+
+Google Identity Services is implemented as a separate sign-in method. It does not need CAPTCHA credentials or a Google client secret. Create a dedicated **Web application** OAuth client for DigiPrime, configure its consent branding/domain and authorized JavaScript origin **https://app.digiprime.ai**, then privately set `GOOGLE_SIGN_IN_CLIENT_ID` and use the required publishing gate. Do not reuse the credentials that authorize Gmail, calendar, Search Console or other operational tools. No Gmail or calendar scopes are requested. The button stays disabled until a real client ID is configured. Live provider sign-in remains unverified.
+
+The server verifies Google's RS256 JWT signature against Google's fixed JWKS URL, audience, issuer, expiry, issue time, verified email and a single-use, browser-bound nonce. Google identities must still match the private enabled email/service directory. Gmail addresses and hosted Google Workspace identities are supported; other third-party email addresses on consumer Google accounts must use email-code verification instead. `eric@digiprime.ai` therefore needs to be a Google Workspace identity to use Google sign-in directly; a different personal Gmail address is not automatically an owner. Account/session ownership and per-service grants remain unchanged.
+
+Apple sign-in is not implemented. Its separate developer program and web configuration remain prerequisites. No paid Apple enrollment was started.

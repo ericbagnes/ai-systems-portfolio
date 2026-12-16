@@ -1,3 +1,4 @@
+import {googleConfigured,verifyGoogleCredential,googleCookie} from './google-auth.mjs';
 // Passwordless, invitation-only identity gate. Never log codes, tokens or provider responses.
 const HOUR=3600000,MINUTE=60000;
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -10,7 +11,7 @@ function members(env){try{const list=JSON.parse(env.MEMBER_ACCESS_DIRECTORY||'[]
 function member(env,email){return members(env).find(row=>row.email?.toLowerCase()===email&&row.enabled===true&&Array.isArray(row.services)&&row.services.every(s=>['command-center','dental'].includes(s)));}
 function captchaSettings(env){const provider=env.AUTH_CAPTCHA_PROVIDER||'turnstile';if(provider==='recaptcha-v2')return {provider,name:'Google reCAPTCHA',site:env.RECAPTCHA_SITE_KEY,secret:env.RECAPTCHA_SECRET_KEY,invalid:/^6LeIxAcT/};if(provider==='turnstile')return {provider,name:'Cloudflare Turnstile',site:env.TURNSTILE_SITE_KEY,secret:env.TURNSTILE_SECRET_KEY,invalid:/^[123]x0{8}/};return {provider,invalid:/.*/};}
 export function authConfigured(env){const c=captchaSettings(env);return !!(env.SESSION_SECRET?.length>=32&&c.site&&c.secret?.length>=16&&!c.invalid.test(c.site)&&!c.invalid.test(c.secret)&&env.BREVO_API_KEY?.length>=16&&env.AUTH_SENDER_EMAIL&&members(env).length);}
-export function authConfig(env){const c=captchaSettings(env),ready=authConfigured(env);return {memberSignInEnabled:ready,captchaProvider:c.name||'Unavailable',widgetProvider:c.provider,siteKey:ready?c.site:null,status:ready?'email_code_sign_in':'security_setup_required'};}
+export function authConfig(env){const c=captchaSettings(env),ready=authConfigured(env);return {memberSignInEnabled:ready,captchaProvider:c.name||'Unavailable',widgetProvider:c.provider,siteKey:ready?c.site:null,status:ready?'email_code_sign_in':'security_setup_required',google:{enabled:googleConfigured(env)&&members(env).length>0,clientId:googleConfigured(env)&&members(env).length>0?env.GOOGLE_SIGN_IN_CLIENT_ID:null}};}
 export function accessCookie(value,clear=false){return `__Host-dp_access=${value}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=${clear?0:28800}`;}
 export function accessToken(request){return (request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('__Host-dp_access='))?.slice(17)||'';}
 export async function verifiedIdentity(env,request){
@@ -19,11 +20,11 @@ export async function verifiedIdentity(env,request){
  if(!response.ok)return {authenticated:false};return response.json();
 }
 export class AuthGate{
- constructor(ctx,env){this.ctx=ctx;this.env=env;ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,email TEXT NOT NULL,emailhash TEXT NOT NULL,codehash TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0,delivered INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL,email TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_accounts(email TEXT PRIMARY KEY,id TEXT NOT NULL); CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS captcha_uses(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_requests(id TEXT PRIMARY KEY,challenge TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_profiles(account TEXT PRIMARY KEY,onboarded INTEGER NOT NULL DEFAULT 0)');}
+ constructor(ctx,env){this.ctx=ctx;this.env=env;ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,email TEXT NOT NULL,emailhash TEXT NOT NULL,codehash TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0,delivered INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL,email TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_accounts(email TEXT PRIMARY KEY,id TEXT NOT NULL); CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS captcha_uses(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_requests(id TEXT PRIMARY KEY,challenge TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS auth_profiles(account TEXT PRIMARY KEY,onboarded INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_google(id TEXT PRIMARY KEY,noncehash TEXT NOT NULL,bindinghash TEXT NOT NULL,expires INTEGER NOT NULL,used INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS auth_links(provider TEXT NOT NULL,subject TEXT NOT NULL,email TEXT NOT NULL,PRIMARY KEY(provider,subject))');}
  rows(sql,...values){return this.ctx.storage.sql.exec(sql,...values).toArray();}
  sql(sql,...values){return this.ctx.storage.sql.exec(sql,...values);}
- cleanup(){const now=Date.now();for(const table of ['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests'])this.sql(`DELETE FROM ${table} WHERE expires < ?`,now);}
- async schedule(){const rows=this.rows('SELECT min(expires) AS next FROM (SELECT expires FROM auth_codes UNION ALL SELECT expires FROM auth_sessions UNION ALL SELECT expires FROM auth_limits UNION ALL SELECT expires FROM captcha_uses UNION ALL SELECT expires FROM auth_requests)');if(rows[0]?.next)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,rows[0].next));}
+ cleanup(){const now=Date.now();for(const table of ['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests','auth_google'])this.sql(`DELETE FROM ${table} WHERE expires < ?`,now);}
+ async schedule(){const rows=this.rows('SELECT min(expires) AS next FROM (SELECT expires FROM auth_codes UNION ALL SELECT expires FROM auth_sessions UNION ALL SELECT expires FROM auth_limits UNION ALL SELECT expires FROM captcha_uses UNION ALL SELECT expires FROM auth_requests UNION ALL SELECT expires FROM auth_google)');if(rows[0]?.next)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,rows[0].next));}
  async alarm(){this.cleanup();await this.schedule();}
  limit(key,max,period){const row=this.rows('SELECT * FROM auth_limits WHERE bucket=?',key)[0],now=Date.now();if(row&&row.expires>now){if(row.n>=max)throw fail('Too many sign-in attempts. Please try again later.',429);this.sql('UPDATE auth_limits SET n=n+1 WHERE bucket=?',key);}else this.sql('INSERT OR REPLACE INTO auth_limits VALUES(?,?,?)',key,1,now+period);}
  async captcha(value,ip){
@@ -46,6 +47,25 @@ export class AuthGate{
   }
   if(route==='/complete-onboarding'){const row=typeof data.token==='string'&&/^[\w-]{43}$/.test(data.token)?this.rows('SELECT * FROM auth_sessions WHERE hash=? AND expires>?',await digest(data.token),Date.now())[0]:null;if(!row||!member(this.env,row.email))throw fail('Sign in again before continuing.',401);this.sql('INSERT OR REPLACE INTO auth_profiles(account,onboarded) VALUES(?,1)',row.account);return output({ok:true});}
   if(route==='/logout'){if(typeof data.token==='string')this.sql('DELETE FROM auth_sessions WHERE hash=?',await digest(data.token));return output({ok:true});}
+  if(['/google/start','/google/verify'].includes(route)){
+   if(!googleConfigured(this.env)||!members(this.env).length)throw fail('Google sign-in is not configured yet. Use another available sign-in method.',503);
+   const ip=request.headers.get('X-Login-IP');if(!ip)throw fail('Sign-in protection is unavailable.',503);const ipHash=await digest(ip);this.ctx.storage.transactionSync(()=>this.limit('google-attempt:'+ipHash,20,HOUR));
+   if(route==='/google/start'){
+    const nonce=token(),binding=token(),id=crypto.randomUUID();this.sql('INSERT INTO auth_google(id,noncehash,bindinghash,expires) VALUES(?,?,?,?)',id,await digest(nonce),await digest(binding),Date.now()+5*MINUTE);await this.schedule();return output({ok:true,challengeId:id,nonce},200,{'Set-Cookie':googleCookie(binding)});
+   }
+   const id=String(data.challengeId||''),binding=String(data.binding||'');if(!/^[\w-]{36}$/.test(id)||!/^[\w-]{43}$/.test(binding))throw fail('Restart Google sign-in from this browser.',403);
+   const challenge=this.rows('SELECT * FROM auth_google WHERE id=? AND expires>? AND used=0',id,Date.now())[0];if(!challenge||challenge.bindinghash!==await digest(binding))throw fail('Google sign-in expired. Please start again.',403);
+   let provider;try{provider=await verifyGoogleCredential(data.credential,this.env.GOOGLE_SIGN_IN_CLIENT_ID);}catch{throw fail('Google could not verify this account. Try again or use email-code sign-in.',403);}
+   if(challenge.noncehash!==await digest(provider.nonce))throw fail('Google sign-in could not be matched to this browser. Please start again.',403);
+   const approved=member(this.env,provider.email);if(!approved)throw fail('This Google account does not have workspace access. Use your invited email or request access.',403);
+   const raw=token(),hash=await digest(raw),expires=Date.now()+8*HOUR;
+   this.ctx.storage.transactionSync(()=>{
+    const fresh=this.rows('SELECT * FROM auth_google WHERE id=? AND expires>? AND used=0',id,Date.now())[0];if(!fresh)throw fail('Google sign-in was already used or expired. Please start again.',403);
+    const linked=this.rows('SELECT email FROM auth_links WHERE provider=? AND subject=?','google',provider.subject)[0];if(linked&&linked.email!==provider.email)throw fail('Your Google account details changed. Contact DigiPrime to review access.',403);
+    this.sql('UPDATE auth_google SET used=1 WHERE id=?',id);this.sql('INSERT OR IGNORE INTO auth_links VALUES(?,?,?)','google',provider.subject,provider.email);
+    let account=this.rows('SELECT id FROM auth_accounts WHERE email=?',provider.email)[0];if(!account){account={id:crypto.randomUUID()};this.sql('INSERT INTO auth_accounts VALUES(?,?)',provider.email,account.id);}this.sql('INSERT INTO auth_sessions VALUES(?,?,?,?)',hash,account.id,provider.email,expires);
+   });await this.schedule();const response=output({ok:true},200,{'Set-Cookie':accessCookie(raw)});response.headers.append('Set-Cookie',googleCookie('',true));return response;
+  }
   if(!authConfigured(this.env))throw fail('Secure sign-in is not configured yet. Access remains locked.',503);
   if(!['/request-code','/verify-code'].includes(route))throw fail('Not found.',404);
   const ip=String(request.headers.get('X-Login-IP')||'');if(!ip)throw fail('Sign-in protection is unavailable.',503);

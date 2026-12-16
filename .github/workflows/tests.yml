@@ -18,5 +18,7 @@ jobs:
         run: python3 -m pytest apps/digiprime-security-assessor/tests tests/test_reliability.py -q
       - name: Run JavaScript checks
         run: npx --yes --package=node@24.18.0 -- node --test tests/retention.test.mjs tests/form-security.test.mjs
+      - name: Install pinned identity verification dependency
+        run: npm ci --ignore-scripts --prefix apps/digiprime-command-center
       - name: Run Command Center workflow, API and isolation checks
-        run: npx --yes --package=node@24.18.0 -- node --test apps/digiprime-command-center/setup.test.mjs apps/digiprime-command-center/backend.test.mjs apps/digiprime-command-center/cloud.test.mjs apps/digiprime-command-center/auth.test.mjs
+        run: npx --yes --package=node@24.18.0 -- node --test apps/digiprime-command-center/setup.test.mjs apps/digiprime-command-center/backend.test.mjs apps/digiprime-command-center/cloud.test.mjs apps/digiprime-command-center/auth.test.mjs apps/digiprime-command-center/google-auth.test.mjs

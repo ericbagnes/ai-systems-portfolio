@@ -8,6 +8,9 @@
   },
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test setup.test.mjs backend.test.mjs cloud.test.mjs auth.test.mjs"
+    "test": "node --test setup.test.mjs backend.test.mjs cloud.test.mjs auth.test.mjs google-auth.test.mjs"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
   }
 }

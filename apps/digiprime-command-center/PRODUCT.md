@@ -47,3 +47,7 @@ The shared entrance now requires invitation-only email-code authentication and s
 ## Returning members and first-use access
 
 The default entrance is a compact returning-member sign-in. `?join=1` opens a separate new-member explanation and reviewed email access request; this does not create an account or verify payment. Invited users activate through the same email verification. A server-persisted account flag records completion of the first-use introduction. Returning members resume the active assigned workspace; `?workspaces=1` deliberately opens the hub. Setup and execution remain guided inside each workspace. The private owner email has both implemented service grants; planned portals remain unavailable.
+
+## Google identity option
+
+Google sign-in is an optional alternative to email-code authentication. It opens only privately assigned services. The server binds each signed identity token to the requesting browser and one-use nonce. No automatic public registration, broad Google API consent or owner email alias is created. Google remains unavailable until its dedicated web client ID is configured; Apple is deferred.

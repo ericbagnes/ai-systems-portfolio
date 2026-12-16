@@ -39,3 +39,7 @@ The authenticated preview hub uses a wide, restrained service list, business bra
 ## Focused sign-in and separate first use
 
 The default member entrance removes the service story and centers a 420px sign-in panel within a 640px page, with DigiPrime identity, Welcome back, email verification and a quiet Get started link. New members enter a separate forest split surface showing access, verification and guided setup steps; access requests explicitly open a reviewed email draft. After first verification, an introduction explains the assigned workspace and fictional-data limits. It is stored once per account. The hub stays available through All workspaces. No password field is shown because password authentication is not implemented. Google reCAPTCHA uses compact size on narrow screens.
+
+## Google identity option
+
+The compact member and activation entrances include an official Google-rendered sign-in button when configured, followed by a quiet email alternative. An unconfigured Google control is disabled and labeled as being connected. Email configuration status is distinct from Google availability. Failed or expired Google attempts expose a Restart Google sign-in control. The first-use and returning-member routing stay the same.
