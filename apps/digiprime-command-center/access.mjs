@@ -1,5 +1,5 @@
 // Server-owned application authorization. Demo sessions are never member/admin identities.
-const grants={visitor:new Set(['workspace.read','profile.write','workflow.build','workflow.check','workflow.accept','workflow.execute','chat.use','plan.prepare','session.revoke']),viewer:new Set(['workspace.read','session.revoke'])};
+const grants={visitor:new Set(['workspace.read','profile.write','workflow.build','workflow.check','workflow.accept','workflow.execute','chat.use','plan.prepare','session.revoke','dental.read','dental.write']),viewer:new Set(['workspace.read','session.revoke','dental.read'])};
 const routes=new Map(Object.entries({
  '/api/me':['GET','workspace.read'], '/api/logout':['POST','session.revoke'],
  '/api/profile':['POST','profile.write'], '/api/build':['POST','workflow.build'],
@@ -7,6 +7,7 @@ const routes=new Map(Object.entries({
  '/api/inquiry':['POST','workflow.execute'], '/api/approve':['POST','workflow.execute'],
  '/api/reply':['POST','workflow.execute'], '/api/run-due':['POST','workflow.execute'],
  '/api/chat':['POST','chat.use'], '/api/journey':['POST','workflow.execute'],
+ '/api/dental':['GET','dental.read'], '/api/dental/action':['POST','dental.write'],
  '/api/activate':['POST','production.activate']
 }));
 const actions={'status':'workspace.read','build-check':'workflow.build','accept-result':'workflow.accept','sample-inquiry':'workflow.execute','prepare-handoff':'plan.prepare'};

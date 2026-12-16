@@ -1,4 +1,5 @@
 import {authorize,accessSummary,initializeAccess,auditAccess} from './access.mjs';
+import {initializeDental,dentalSnapshot,dentalAction} from './dental.mjs';
 import {initializeJourney,journeySnapshot,runJourneyCommand,guidedIntent} from './journey-engine.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';
@@ -9,7 +10,7 @@ export const fail=(message,status=400)=>Object.assign(new Error(message),{status
 function makePassword(value){const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(value,salt,64).toString('hex');}
 function checkPassword(value,stored){try{const [salt,encoded]=stored.split(':');return timingSafeEqual(scryptSync(value,salt,64),Buffer.from(encoded,'hex'));}catch{return false;}}
 export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros=1_000_000,workspaceBudgetMicros=500_000}){
- const db=new DatabaseSync(database);initializeSchema(db);initializeJourney(db);initializeAccess(db);
+ const db=new DatabaseSync(database);initializeSchema(db);initializeJourney(db);initializeAccess(db);initializeDental(db);
  const busy=new Set(),rates=new Map();
  const health={status:apiKey?'configured':'unavailable',message:''};
  function throttle(key,max=60){const now=Date.now(),r=rates.get(key);if(!r||now-r.at>60000){rates.set(key,{at:now,n:1});return;}if(++r.n>max)throw fail('Too many requests. Wait one minute before retrying.',429);}
@@ -54,6 +55,7 @@ export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros
  async function handle(pathname,req,data={}){
   const s=authenticate(req);
   if(pathname==='/api/me'&&req.method==='GET')return {body:s?snapshot(s):{authenticated:false,mode:'local-sandbox',priceMonthlyUsd:2500}};
+  if(pathname==='/api/dental'&&req.method==='GET'){authorize(s?{workspace:s.workspace,role:'visitor'}:null,pathname,'GET');return {body:{dental:dentalSnapshot(db,s.workspace)}};}
   if(req.method!=='POST')throw fail('Method not allowed.',405);
   if(pathname==='/api/session'){
    throttle('session:'+req.socket.remoteAddress,8);
@@ -68,6 +70,7 @@ export function createApi({database,apiKey='',fetchImpl=fetch,globalBudgetMicros
   if(req.headers['x-csrf-token']!==s.csrf)throw fail('Refresh your session and try again.',403);
   throttle('api:'+s.workspace,80);const id=s.workspace;authorize({workspace:id,role:'visitor'},pathname,req.method,pathname==='/api/journey'?String(data.action||''):null);auditAccess(db,{workspace:id,role:'visitor'},pathname,'authorized');
   if(pathname==='/api/logout'){db.prepare('DELETE FROM sessions WHERE token=?').run(s.token);return {body:{ok:true},headers:{'Set-Cookie':'cc_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'}};}
+  if(pathname==='/api/dental/action')return {body:dentalAction(db,id,data)};
   if(pathname==='/api/profile')saveProfile(db,id,data.profile||{});
   else if(pathname==='/api/journey'){const reply=runJourneyCommand(db,id,String(data.action||''),data.requestId);return {body:{ok:true,reply,...snapshot(s)}};}
   else if(pathname==='/api/build'){const w=workspace(db,id),build=buildConfiguration(w.profile);db.prepare('UPDATE workspaces SET build=?,tests=NULL,accepted=NULL WHERE id=?').run(JSON.stringify(build),id);db.prepare("UPDATE followups SET status='paused-new-build' WHERE workspace=? AND status='queued'").run(id);db.prepare("UPDATE drafts SET status='superseded-build' WHERE workspace=? AND status='awaiting-approval'").run(id);}

@@ -40,9 +40,15 @@ The cloud adapter is configured in `wrangler.jsonc`. Supply your own Cloudflare 
 
 ## Verification
 
-The 22 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
+The 25 focused tests cover execution records, approval and event deduplication, reply cancellation, stale configurations, tenant authorization, CSRF, signed sessions, quota reservations, replay protection and the complete guided build/confirmation/handoff journey. Tests use temporary databases, fictional records and mocked provider responses.
 
 The live application was separately checked on December 16, 2026: full guided journey, automatic build checks, persisted acceptance and connection plan, and exact deployed assets. Earlier live checks also verified an actual Groq response and a real scheduled follow-up alarm. Browser automation was unavailable for a fresh visual walkthrough of the latest member redesign; automated checks are not a substitute for that review.
+
+## Dental clinic workspace
+
+**[Try DigiPrime Dental](https://app.digiprime.ai/dental/)**. Open the fictional clinic preview to use the CRM, update contact stages, create appointment requests, confirm or cancel them, complete callbacks and review reminder drafts. Changes persist in the isolated visitor workspace. Provider collisions, duplicate updates and reminders for cancelled appointments are rejected. Clinic naming, timezone settings, activity history and a record-based workflow guide are included. This guide is not general AI chat.
+
+Use fictional information only. Demo contacts require an `@example.test` email. There are no real practice-management, phone, email or SMS connections, production member accounts or patient-care functionality. Approvals never send messages. Records expire with the visitor workspace. The general Command Center remains a separate module in the same app.
 
 ## Access controls
 

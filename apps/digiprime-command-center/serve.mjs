@@ -23,7 +23,7 @@ const server=http.createServer(async(req,res)=>{
    const result=await api.handle(pathname,req,data);return send(200,result.body,result.headers);
   }
   if(!['GET','HEAD'].includes(req.method))throw fail('Method not allowed.',405);
-  const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep))throw fail('Not found.',404);
+  const file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));if(!file.startsWith(root+path.sep))throw fail('Not found.',404);
   let body;try{body=await readFile(file);}catch{throw fail('Not found.',404);}
   const type=types[path.extname(file)]||'application/octet-stream';res.writeHead(200,{...headers,'Content-Type':type+(type.startsWith('text/')?'; charset=utf-8':'')});res.end(req.method==='HEAD'?undefined:body);
  }catch(err){send(err.status||400,{error:err.status?err.message:'The operation could not be completed. Check your entries and try again.'});}

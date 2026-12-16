@@ -21,3 +21,11 @@ Wide screens keep a 240px rail and centered 780px content measure. Intermediate 
 ## Public entrance
 
 Retain the previously approved forest-green split entrance, branded sandbox workflow preview and focused demo action. Extended demo details remain in an accessible disclosure. Main website header/footer link into the app. All demo limitations remain explicit; real business operation requires authorized connections and real-account checks.
+
+## Dental workspace /dental/ — December 17, 2026
+
+Operate surface extending the existing DigiPrime world. Dark forest (#123f35) navigation and entrance, warm off-white (#f6f7f3) work surface, white tables and forms, teal (#186b56) primary controls. JB Mono headings and Public Sans body/controls via the shared typography stylesheet. No external assets, decorative graphs or invented performance results.
+
+The branded entrance opens an explicitly fictional clinic demo without pretending to authenticate a real member. A persistent preview notice explains that no real messages or calendar changes occur. The first workspace screen prioritizes callbacks and appointment requests; summary counts derive from saved records. Contacts, appointments, follow-ups, record-based workflow guidance, practice settings and connection requirements are separate usable views. Forms are inline rather than modals. CRM rows open editable records. Appointment collisions are checked server-side. Reminders are reviewed, never sent.
+
+Desktop: 228px forest rail, white utility header, fluid content up to1500px, appointments alongside the callback queue. At1150px the work areas stack. At760px the rail becomes horizontally scrollable navigation, forms stack and summary counts use two columns. Preserve actual table semantics, visible labels and focus, loading/error/empty states, and reduced-motion preferences. Demo state persists in the same isolated cloud workspace as the general Command Center and expires with its visitor session.

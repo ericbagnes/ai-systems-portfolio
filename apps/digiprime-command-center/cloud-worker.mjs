@@ -1,4 +1,5 @@
 import {authorize,accessSummary,initializeAccess,auditAccess} from './access.mjs';
+import {initializeDental,dentalSnapshot,dentalAction} from './dental.mjs';
 import {initializeJourney,journeySnapshot,runJourneyCommand,guidedIntent} from './journey-engine.mjs';
 import {initialState} from './public/setup.js';
 import {initializeSchema,workspace,saveProfile,buildConfiguration,requireBuilt,receiveInquiry,approveDraft,recordReply,processDue,runAcceptanceTests,expectedNextStep} from './engine.mjs';
@@ -18,7 +19,7 @@ export default {async fetch(request,env){
   if(!['localhost','127.0.0.1'].includes(url.hostname)&&url.protocol!=='https:'){if(url.pathname.startsWith('/api/'))throw error('Use the secure HTTPS application address.',403);url.protocol='https:';return new Response(null,{status:308,headers:{...security,Location:url.toString()}});}
   if(url.pathname==='/robots.txt')return new Response('User-agent: *\nDisallow: /\n',{headers:{...security,'Content-Type':'text/plain'}});
   if(!url.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(request.method))throw error('Method not allowed.',405);const result=await env.ASSETS.fetch(request);return new Response(result.body,{status:result.status,headers:{...Object.fromEntries(result.headers),...security}});}
-  if((url.pathname==='/api/me'&&request.method!=='GET')||(url.pathname!=='/api/me'&&request.method!=='POST'))throw error('Method not allowed.',405);
+  if((['/api/me','/api/dental'].includes(url.pathname)&&request.method!=='GET')||(!['/api/me','/api/dental'].includes(url.pathname)&&request.method!=='POST'))throw error('Method not allowed.',405);
   if(!env.SESSION_SECRET||env.SESSION_SECRET.length<32)throw error('Demo setup is incomplete. Please return shortly.',503);
   if(!['GET','POST'].includes(request.method))throw error('Method not allowed.',405);
   if(request.method==='POST'&&(request.headers.get('origin')!==url.origin||request.headers.get('x-cc-request')!=='1'))throw error('Refresh this page before trying again.',403);
@@ -49,13 +50,13 @@ export class DemoQuota{
  async fetch(request){const day=new Date().toISOString().slice(0,10),kind=new URL(request.url).pathname;return this.ctx.storage.transactionSync(()=>{const sql=this.ctx.storage.sql;sql.exec('DELETE FROM quota WHERE day < ?',day);sql.exec('INSERT OR IGNORE INTO quota(day) VALUES(?)',day);const row=sql.exec('SELECT * FROM quota WHERE day=?',day).toArray()[0];if(kind==='/session'){if(row.sessions>=200)return json({error:'Today’s visitor capacity has been reached. Please return tomorrow.'},429);sql.exec('UPDATE quota SET sessions=sessions+1 WHERE day=?',day);}else{const tokens=Number(request.headers.get('X-Reserve-Tokens'));if(!Number.isSafeInteger(tokens)||tokens<1||tokens>20000)return json({error:'Invalid token allowance.'},400);if(row.calls>=80||row.tokens+tokens>150000)return json({error:'The free AI allowance is used for today. The guided build and checks remain available.'},429);sql.exec('UPDATE quota SET calls=calls+1,tokens=tokens+? WHERE day=?',tokens,day);}return json({ok:true});});}
 }
 export class DemoWorkspace{
- constructor(ctx,env){this.ctx=ctx;this.env=env;this.db=sqlAdapter(ctx.storage);this.busy=false;ctx.storage.transactionSync(()=>{initializeSchema(this.db);initializeJourney(this.db);initializeAccess(this.db);this.db.exec('CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)');});}
+ constructor(ctx,env){this.ctx=ctx;this.env=env;this.db=sqlAdapter(ctx.storage);this.busy=false;ctx.storage.transactionSync(()=>{initializeSchema(this.db);initializeJourney(this.db);initializeAccess(this.db);initializeDental(this.db);this.db.exec('CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)');});}
  meta(key){return this.db.prepare('SELECT value FROM meta WHERE key=?').get(key)?.value;}
  put(key,value){this.db.prepare('INSERT OR REPLACE INTO meta VALUES(?,?)').run(key,String(value));}
  snapshot(){const id=this.meta('id'),w=workspace(this.db,id);return {authenticated:true,workspaceId:id,csrf:this.meta('csrf'),access:accessSummary({workspace:id,role:this.meta('role')||'visitor',expires:Number(this.meta('expires'))}),email:'Visitor demo',profile:w.profile,build:w.build,tests:w.tests,accepted:w.accepted,journey:journeySnapshot(this.db,id),mode:'cloud-demo',expiresAt:Number(this.meta('expires')),ai:{available:!!this.env.GROQ_API_KEY,status:this.meta('ai-status')||(this.env.GROQ_API_KEY?'configured':'unavailable'),provider:'Groq Free',model:MODEL,workspaceUsed:0,workspaceBudget:0,globalUsed:0,globalBudget:0,messagesUsed:Number(this.meta('calls')||0),messageLimit:12},messages:this.db.prepare('SELECT role,text,source,created FROM messages WHERE workspace=? ORDER BY id DESC LIMIT 40').all(id).reverse(),contacts:this.db.prepare('SELECT * FROM contacts WHERE workspace=? ORDER BY created DESC LIMIT 40').all(id),drafts:this.db.prepare('SELECT d.*,c.email,c.name FROM drafts d JOIN contacts c ON c.id=d.contact AND c.workspace=d.workspace WHERE d.workspace=? ORDER BY d.created DESC LIMIT 40').all(id),followups:this.db.prepare('SELECT f.*,c.email,c.name FROM followups f JOIN contacts c ON c.id=f.contact AND c.workspace=f.workspace WHERE f.workspace=? ORDER BY f.created DESC LIMIT 40').all(id),outbox:this.db.prepare('SELECT o.*,c.email,c.name FROM outbox o JOIN contacts c ON c.id=o.contact AND c.workspace=o.workspace WHERE o.workspace=? ORDER BY o.created DESC LIMIT 40').all(id)};}
  async fetch(request){try{
   const route=new URL(request.url).pathname;
-  if((route==='/api/me'&&request.method!=='GET')||(route!=='/api/me'&&request.method!=='POST'))throw error('Method not allowed.',405);
+  if((['/api/me','/api/dental'].includes(route)&&request.method!=='GET')||(!['/api/me','/api/dental'].includes(route)&&request.method!=='POST'))throw error('Method not allowed.',405);
   const data=request.method==='POST'?await request.json():{};
   if(route==='/init'){if(this.meta('id'))throw error('Workspace already initialized.',409);this.ctx.storage.transactionSync(()=>{this.put('id',data.id);this.put('role','visitor');this.put('expires',data.expires);this.put('csrf',crypto.randomUUID());this.db.prepare('INSERT INTO workspaces VALUES(?,?,?,?,?,?)').run(data.id,JSON.stringify(initialState()),null,null,null,Date.now());});await this.ctx.storage.setAlarm(data.expires);return json({ok:true});}
   const id=this.meta('id');if(!id||Number(this.meta('expires'))<=Date.now())throw error('This visitor demo expired. Open a new workspace.',401);
@@ -65,6 +66,8 @@ export class DemoWorkspace{
   if(request.method==='POST'&&request.headers.get('x-csrf-token')!==this.meta('csrf')){auditAccess(this.db,principal,route,'denied-csrf');throw error('Refresh your workspace and try again.',403);}
   if(request.method==='POST')auditAccess(this.db,principal,route,'authorized');
   if(route==='/api/logout'){this.put('expires',0);await this.ctx.storage.setAlarm(Date.now()+1000);return json({ok:true});}
+  if(route==='/api/dental')return json({dental:dentalSnapshot(this.db,id)});
+  if(route==='/api/dental/action')return json(this.ctx.storage.transactionSync(()=>dentalAction(this.db,id,data)));
   if(route==='/api/journey'){const reply=this.ctx.storage.transactionSync(()=>runJourneyCommand(this.db,id,String(data.action||''),data.requestId));await this.schedule();return json({ok:true,reply,...this.snapshot()});}
   if(route==='/api/chat')return json({ok:true,reply:await this.chat(data),...this.snapshot()});
   this.ctx.storage.transactionSync(()=>{

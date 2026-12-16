@@ -54,3 +54,63 @@ test('HTTP, wrong body types and malformed objects cannot create sessions',async
  assert.equal((await worker.fetch(new Request('https://app.digiprime.ai/api/session',{method:'POST',headers,body:'{}'}),env)).status,415);
  headers['Content-Type']='application/json';assert.equal((await worker.fetch(new Request('https://app.digiprime.ai/api/session',{method:'POST',headers,body:'null'}),env)).status,400);
 });
+
+test('dental CRM persists per-visitor records, prevents duplicate writes and rejects cross-workspace IDs',async()=>{
+ const env=environment(),a=await session(env),b=await session(env);
+ const write=(who,action,extra={},rid=crypto.randomUUID())=>call(env,'dental/action',{...who,data:{action,requestId:rid,...extra}});
+ assert.equal((await call(env,'dental')).status,401);
+ assert.equal((await write(a,'initialize')).status,400);
+ const rid=crypto.randomUUID(),first=await (await write(a,'initialize',{fictionalOnly:true},rid)).json();
+ assert.equal(first.dental.contacts.length,6);assert.equal(first.dental.externalDelivery,false);
+ const replay=await (await write(a,'initialize',{fictionalOnly:true},rid)).json();assert.equal(replay.replayed,true);assert.deepEqual(replay.dental.contacts,first.dental.contacts);
+ assert.equal((await write(a,'initialize',{fictionalOnly:false},rid)).status,400);
+ assert.equal((await call(env,'dental',b)).status,200);assert.equal((await (await call(env,'dental',b)).json()).dental.initialized,false);
+ await write(b,'initialize',{fictionalOnly:true});
+ assert.equal((await write(b,'contact-update',{contactId:first.dental.contacts[0].id,stage:'Closed'})).status,400);
+ assert.equal((await call(env,'dental/action',{cookie:a.cookie,data:{action:'initialize',fictionalOnly:true,requestId:crypto.randomUUID()}})).status,403);
+ assert.equal((await write(a,'contact-add',{name:'Fictional Quinn',email:'real@example.com'})).status,400);
+ const addId=crypto.randomUUID(),record={name:'Fictional Quinn',email:'quinn@example.test',interest:'General inquiry'};
+ const added=await (await write(a,'contact-add',record,addId)).json();await write(a,'contact-add',record,addId);
+ assert.equal((await (await call(env,'dental',a)).json()).dental.contacts.length,7);
+ assert.equal((await write(a,'contact-add',record)).status,400);
+ const contact=added.dental.contacts.find(c=>c.email===record.email);
+ await write(a,'contact-update',{contactId:contact.id,stage:'Contacted',notes:'Fictional scheduling note.'});
+ const saved=(await (await call(env,'dental',a)).json()).dental.contacts.find(c=>c.id===contact.id);assert.equal(saved.stage,'Contacted');assert.equal(saved.notes,'Fictional scheduling note.');
+ assert.equal((await write(a,'production-connect')).status,400);
+ await call(env,'logout',{...a,data:{}});assert.equal((await call(env,'dental',a)).status,401);
+});
+
+test('dental appointment conflicts, request confirmation and reminder approval never deliver externally',async()=>{
+ const env=environment(),a=await session(env),write=(action,extra={})=>call(env,'dental/action',{...a,data:{action,requestId:crypto.randomUUID(),...extra}});
+ let state=(await (await write('initialize',{fictionalOnly:true})).json()).dental;
+ const occupied=state.appointments[0],request={contactId:state.contacts[3].id,date:occupied.date,time:occupied.time,provider:occupied.provider,type:'Fictional visit'};
+ assert.equal((await write('appointment-add',request)).status,400);
+ assert.equal((await write('appointment-add',{...request,date:'2026-02-30'})).status,400);
+ assert.equal((await write('appointment-add',{...request,time:'19:00'})).status,400);
+ state=(await (await write('appointment-add',{...request,time:'11:30'})).json()).dental;
+ const appt=state.appointments.at(-1);assert.equal(appt.status,'Requested');
+ state=(await (await write('appointment-status',{appointmentId:appt.id,status:'Confirmed'})).json()).dental;assert.equal(state.contacts.find(c=>c.id===appt.contactId).stage,'Booked');
+ state=(await (await write('draft-reminder',{contactId:appt.contactId})).json()).dental;const draft=state.drafts[0];assert.equal(draft.status,'Awaiting approval');assert.match(draft.text,/fictional preview/);
+ assert.equal((await write('draft-reminder',{contactId:appt.contactId})).status,400);
+ state=(await (await write('draft-review',{draftId:draft.id,status:'Approved in demo'})).json()).dental;assert.equal(state.externalDelivery,false);assert.equal(state.drafts[0].status,'Approved in demo');
+ assert.equal((await write('draft-review',{draftId:draft.id,status:'Approved in demo'})).status,400);
+ const guide=(await (await write('assistant',{message:'Send the reminders to all patients now'})).json()).reply;assert.match(guide,/never sent/);
+ await write('clinic-save',{name:'Fictional Harbor Dental',systemName:'Harbor desk',timezone:'Asia/Manila'});
+ assert.equal((await (await call(env,'dental',a)).json()).dental.clinic.timezone,'Asia/Manila');
+ assert.equal((await write('clinic-save',{name:'Test',systemName:'Test',timezone:'wrong/timezone'})).status,400);
+});
+
+test('dental reminders target a specific appointment and cancellation invalidates its pending draft',async()=>{
+ const env=environment(),a=await session(env),write=(action,extra={})=>call(env,'dental/action',{...a,data:{action,requestId:crypto.randomUUID(),...extra}});
+ let state=(await (await write('initialize',{fictionalOnly:true})).json()).dental;
+ const first=state.appointments[0],contactId=first.contactId;
+ state=(await (await write('appointment-add',{contactId,date:first.date,time:'13:30',provider:'Dr. Chen'})).json()).dental;
+ const second=state.appointments.at(-1);
+ assert.equal((await write('draft-reminder',{contactId})).status,400);
+ state=(await (await write('draft-reminder',{contactId,appointmentId:second.id})).json()).dental;const draft=state.drafts[0];assert.equal(draft.appointmentId,second.id);assert.match(draft.text,/13:30/);
+ state=(await (await write('appointment-status',{appointmentId:second.id,status:'Cancelled'})).json()).dental;
+ assert.equal(state.drafts[0].status,'Cancelled with appointment');assert.equal(state.contacts.find(c=>c.id===contactId).stage,'Booked');
+ assert.equal((await write('draft-review',{draftId:draft.id,status:'Approved in demo'})).status,400);
+ assert.equal((await write('draft-reminder',{contactId,appointmentId:second.id})).status,400);
+ state=(await (await write('draft-reminder',{contactId,appointmentId:first.id})).json()).dental;assert.equal(state.drafts[0].appointmentId,first.id);
+});
