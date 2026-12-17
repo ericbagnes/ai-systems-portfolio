@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 function harness(t){
  const saved={window:globalThis.window,document:globalThis.document,fetch:globalThis.fetch},nodes=[],calls={initialized:0,rendered:0,errors:[]};
- const provider={initialize(){calls.initialized++;},renderButton(){calls.rendered++;}};
+ const provider={initialize(){calls.initialized++;},renderButton(container,options){calls.rendered++;calls.buttonOptions=options;}};
  globalThis.window={};globalThis.document={querySelector:()=>({content:'f'.repeat(32)}),createElement:tag=>({tag,remove(){this.removed=true;}}),head:{append(node){nodes.push(node);}}};
  globalThis.fetch=async()=>Response.json({challengeId:'fixture-challenge',nonce:'fixture-nonce'});
  t.after(()=>{for(const [key,value] of Object.entries(saved)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
@@ -11,7 +11,7 @@ function harness(t){
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('Google button cannot render when the script finishes before its stylesheet',async t=>{
- const h=harness(t),{mountGoogleSignIn}=await import('./public/google-sign-in.js?stylesheet-first');const pending=mountGoogleSignIn(h.container,h.options);await tick();const style=h.nodes.find(n=>n.tag==='link'),script=h.nodes.find(n=>n.tag==='script');assert.equal(style.href,'https://accounts.google.com/gsi/style');assert.equal(script.nonce,'f'.repeat(32));globalThis.window.google={accounts:{id:h.provider}};script.onload();await tick();assert.equal(h.calls.rendered,0);assert.equal(h.calls.initialized,0);style.onload();await pending;assert.equal(h.calls.rendered,1);assert.equal(h.calls.initialized,1);assert.deepEqual(h.calls.errors,[]);
+ const h=harness(t),{mountGoogleSignIn}=await import('./public/google-sign-in.js?stylesheet-first');const pending=mountGoogleSignIn(h.container,h.options);await tick();const style=h.nodes.find(n=>n.tag==='link'),script=h.nodes.find(n=>n.tag==='script');assert.equal(style.href,'https://accounts.google.com/gsi/style');assert.equal(script.nonce,'f'.repeat(32));assert.equal(script.src,'https://accounts.google.com/gsi/client?hl=en');globalThis.window.google={accounts:{id:h.provider}};script.onload();await tick();assert.equal(h.calls.rendered,0);assert.equal(h.calls.initialized,0);style.onload();await pending;assert.equal(h.calls.rendered,1);assert.equal(h.calls.initialized,1);assert.equal(h.calls.buttonOptions.locale,'en');assert.equal(h.calls.buttonOptions.text,'signin_with');assert.deepEqual(h.calls.errors,[]);
 });
 test('blocked Google styling shows recovery instead of rendering an unstyled button and can retry',async t=>{
  const h=harness(t);globalThis.window.google={accounts:{id:h.provider}};const {mountGoogleSignIn}=await import('./public/google-sign-in.js?stylesheet-recovery');const failed=mountGoogleSignIn(h.container,h.options);await tick();h.nodes[0].onerror();await failed;assert.equal(h.calls.rendered,0);assert.equal(h.calls.errors.length,1);assert.match(h.calls.errors[0],/styles could not load.*Restart/);const retry=mountGoogleSignIn(h.container,h.options);await tick();const links=h.nodes.filter(n=>n.tag==='link');assert.equal(links.length,2);links[1].onload();await retry;assert.equal(h.calls.rendered,1);

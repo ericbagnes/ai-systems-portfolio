@@ -43,3 +43,5 @@ The default member entrance removes the service story and centers a 420px sign-i
 ## Google identity option
 
 The compact member and activation entrances include an official Google-rendered sign-in button when configured, followed by a quiet email alternative. An unconfigured Google control is disabled and labeled as being connected. Email configuration status is distinct from Google availability. Failed or expired Google attempts expose a Restart Google sign-in control. The first-use and returning-member routing stay the same.
+
+The owner requires the generic English “Sign in with Google” button. Load the provider SDK with hl=en, set button locale en and text signin_with, and mark the provider container lang=en/translate=no. Keep the official Google rendering and per-page style nonce. Do not default this app control to Filipino based on browser or Google account locale.
