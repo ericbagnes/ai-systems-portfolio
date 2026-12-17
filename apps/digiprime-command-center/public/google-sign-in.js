@@ -1,5 +1,20 @@
-let loader;
-function loadGoogle(){if(window.google?.accounts?.id)return Promise.resolve();if(!loader)loader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.referrerPolicy='strict-origin-when-cross-origin';script.async=true;script.onload=resolve;script.onerror=()=>{loader=null;script.remove();reject(new Error('Google sign-in could not load. Reload the page or use email sign-in.'));};document.head.append(script);});return loader;}
+let loader,styleLoader;
+function loadGoogleStyles(){
+ if(!styleLoader)styleLoader=new Promise((resolve,reject)=>{
+  const link=document.createElement('link');link.rel='stylesheet';link.href='https://accounts.google.com/gsi/style';link.referrerPolicy='strict-origin-when-cross-origin';
+  const timer=setTimeout(()=>failed(),15000);
+  function failed(){clearTimeout(timer);styleLoader=null;link.remove();reject(new Error('Google sign-in styles could not load. Restart Google sign-in to try again.'));}
+  link.onload=()=>{clearTimeout(timer);resolve();};link.onerror=failed;document.head.append(link);
+ });return styleLoader;
+}
+function loadGoogle(){
+ if(!loader)loader=Promise.all([loadGoogleStyles(),window.google?.accounts?.id?Promise.resolve():new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.referrerPolicy='strict-origin-when-cross-origin';script.async=true;
+  const timer=setTimeout(()=>failed(),15000);
+  function failed(){clearTimeout(timer);script.remove();reject(new Error('Google sign-in could not load. Restart Google sign-in to try again.'));}
+  script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=failed;document.head.append(script);
+ })]).catch(error=>{loader=null;throw error;});return loader;
+}
 async function auth(path,data){const response=await fetch('/api/auth/google/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CC-Request':'1'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});let result;try{result=await response.json();}catch{throw new Error('Google sign-in could not reach DigiPrime. Please try again.');}if(!response.ok)throw new Error(result.error||'Google sign-in could not be completed.');return result;}
 export async function mountGoogleSignIn(container,{clientId,onSignedIn,onError,isCurrent,isBusy,setBusy}){
  try{

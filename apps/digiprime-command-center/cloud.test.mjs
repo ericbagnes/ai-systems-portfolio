@@ -173,3 +173,7 @@ test('real identity gate integrates OTP, owner grants, first-use state and logou
  assert.equal((await call(env,'auth/logout',{cookie,data:{}})).status,200);assert.equal((await (await call(env,'me',{cookie})).json()).identityVerified,false);
  }finally{globalThis.fetch=original;}
 });
+
+test('sign-in policy permits Google button stylesheet without inline styles or wildcard sources',async()=>{
+ const response=await worker.fetch(new Request('https://app.digiprime.ai/'),environment());assert.equal(response.status,200);const csp=response.headers.get('Content-Security-Policy'),styles=csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('style-src '));assert.equal(styles,"style-src 'self' https://accounts.google.com/gsi/style");assert.ok(csp.includes('script-src \'self\' https://accounts.google.com/gsi/client'));assert.ok(!csp.includes('unsafe-inline'));assert.ok(!csp.includes('unsafe-eval'));
+});
