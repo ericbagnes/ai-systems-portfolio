@@ -93,12 +93,12 @@
   },
   {
     "path": "apps/digiprime-command-center/DESIGN.md",
-    "sha256": "46a469b6be6ab1e6a1fe851c371d5fa8b7b440c1cc7a6838d60d1d513ac8b109",
+    "sha256": "b9c73d1be427345a19429cd40232d6699a1a9fba7922aa4ebcf4cd7412cfd323",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/cloud-worker.mjs",
-    "sha256": "cc4d423c726b4e4b8a1556ccb51b7a2689cf942a56914b782f3617855b12bd42",
+    "sha256": "bbe174052b2295d24c8d349255ee251d6ff26776edd436126b49319d52dbdc21",
     "transformations": []
   },
   {
@@ -195,7 +195,7 @@
   },
   {
     "path": "apps/digiprime-command-center/ARCHITECTURE.md",
-    "sha256": "9f3c55439b28a9f48641aa24c24ded53905993cb0bca18f65c1ec012b4cf545e",
+    "sha256": "7cf468a75ded2b54316d53ba3ecfcae616e408101ce7ddf110a65c0a5db888c7",
     "transformations": []
   },
   {
@@ -210,7 +210,7 @@
   },
   {
     "path": "apps/digiprime-command-center/cloud.test.mjs",
-    "sha256": "f5c3ebe13636300b2c502d1beaaf27314d924850fda83134dd567e0c3d5037f3",
+    "sha256": "85f4b48dadb52f3d723d8a23060e4d968fd833b0df0d07c30d7525a79f96d449",
     "transformations": []
   },
   {
@@ -260,7 +260,7 @@
   },
   {
     "path": "apps/digiprime-command-center/public/portal.css",
-    "sha256": "5558b0ac9f7c18f930ed0563e5d25531f54beafb9b1d6a92e14ed79bd09804b0",
+    "sha256": "6144e71e7339abbcf1adbbe6616de97071f9a86c09f29586d0376dd2ae2756f7",
     "transformations": []
   },
   {
@@ -305,12 +305,17 @@
   },
   {
     "path": "apps/digiprime-command-center/public/google-sign-in.js",
-    "sha256": "bd8da94051542d7b8b97830bc0403bd4a0155fe2253a76e84d8cc9d8f608a3e4",
+    "sha256": "2a180385a3893cafa6c6a97ff684ed570a21fa11c4b98802cb766a563abcbeff",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/google-button.test.mjs",
-    "sha256": "5d1974309c3ab625811ad344d7275eb287ef3c209c8dbea23ea481858479c14b",
+    "sha256": "1e71bcf4efd23e247f449aaf0769b360ec5c9a9931b8c31358a83c42b5b7f0bf",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/fixtures/google-logo-clip-style.txt",
+    "sha256": "aa1b8f74c2328adb227b997ead5aa2d6b2cc33990a5fc187da2e9e71eec8be46",
     "transformations": []
   }
 ]

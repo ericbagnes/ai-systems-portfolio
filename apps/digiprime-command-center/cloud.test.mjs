@@ -183,3 +183,7 @@ test('each sign-in document authorizes only its own Google style nonce and prese
  for(let i=0;i<2;i++){const response=await worker.fetch(new Request('https://app.digiprime.ai/'),env),body=await response.text(),nonce=body.match(/<meta name="dp-style-nonce" content="([A-Za-z0-9+/]{32})">/)?.[1];assert.ok(nonce);seen.push(nonce);assert.equal(body.replace(nonce,'__DP_STYLE_NONCE__'),html);const policy=response.headers.get('Content-Security-Policy');assert.ok(policy.includes("style-src 'self' 'nonce-"+nonce+"' https://accounts.google.com/gsi/style"));assert.ok(!policy.includes('unsafe-inline'));assert.ok(!policy.includes('unsafe-eval'));assert.equal(response.headers.get('ETag'),null);assert.equal(response.headers.get('Content-Length'),null);}
  assert.notEqual(seen[0],seen[1]);
 });
+
+test('Google gradient logo clipping is allowed by its exact style hash without arbitrary inline styles',async()=>{
+ const {readFile}=await import('node:fs/promises'),style=await readFile(new URL('./fixtures/google-logo-clip-style.txt',import.meta.url),'utf8'),digest=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(style))).toString('base64');const response=await worker.fetch(new Request('https://app.digiprime.ai/'),environment()),csp=response.headers.get('Content-Security-Policy'),attributes=csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('style-src-attr '));assert.equal(attributes,"style-src-attr 'unsafe-hashes' 'sha256-"+digest+"'");assert.ok(!csp.includes('unsafe-inline'));assert.ok(style.startsWith('clip-path: path('));
+});

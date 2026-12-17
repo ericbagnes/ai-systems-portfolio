@@ -24,6 +24,6 @@ export async function mountGoogleSignIn(container,{clientId,onSignedIn,onError,i
    if(!isCurrent()||isBusy())return;setBusy(true);
    try{await auth('verify',{challengeId:challenge.challengeId,credential:result.credential});if(isCurrent())await onSignedIn();}catch(e){if(isCurrent())onError(e.message);}finally{setBusy(false);}
   }});
-  container.replaceChildren();window.google.accounts.id.renderButton(container,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular',width:Math.min(400,Math.max(200,container.clientWidth)),locale:'en'});
+  container.replaceChildren();window.google.accounts.id.renderButton(container,{type:'standard',theme:'outline',size:'medium',text:'signin_with',shape:'rectangular',logo_alignment:'left',width:240,locale:'en'});
  }catch(e){if(isCurrent())onError(e.message);}
 }
