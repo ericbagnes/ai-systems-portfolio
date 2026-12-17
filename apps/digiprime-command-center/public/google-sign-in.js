@@ -9,7 +9,8 @@ function loadGoogleStyles(){
 }
 function loadGoogle(){
  if(!loader)loader=Promise.all([loadGoogleStyles(),window.google?.accounts?.id?Promise.resolve():new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.referrerPolicy='strict-origin-when-cross-origin';script.async=true;
+  const nonce=document.querySelector('meta[name="dp-style-nonce"]')?.content;if(!nonce||!/^[A-Za-z0-9+/]{32}$/.test(nonce)){reject(new Error('The sign-in security policy could not be loaded. Reload this page to try again.'));return;}
+  const script=document.createElement('script');script.nonce=nonce;script.src='https://accounts.google.com/gsi/client';script.referrerPolicy='strict-origin-when-cross-origin';script.async=true;
   const timer=setTimeout(()=>failed(),15000);
   function failed(){clearTimeout(timer);script.remove();reject(new Error('Google sign-in could not load. Restart Google sign-in to try again.'));}
   script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=failed;document.head.append(script);

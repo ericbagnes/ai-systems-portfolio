@@ -174,6 +174,12 @@ test('real identity gate integrates OTP, owner grants, first-use state and logou
  }finally{globalThis.fetch=original;}
 });
 
-test('sign-in policy permits Google button stylesheet without inline styles or wildcard sources',async()=>{
+test('sign-in policy permits Google stylesheet without unrestricted inline code or wildcard sources',async()=>{
  const response=await worker.fetch(new Request('https://app.digiprime.ai/'),environment());assert.equal(response.status,200);const csp=response.headers.get('Content-Security-Policy'),styles=csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('style-src '));assert.equal(styles,"style-src 'self' https://accounts.google.com/gsi/style");assert.ok(csp.includes('script-src \'self\' https://accounts.google.com/gsi/client'));assert.ok(!csp.includes('unsafe-inline'));assert.ok(!csp.includes('unsafe-eval'));
+});
+test('each sign-in document authorizes only its own Google style nonce and preserves the source template',async()=>{
+ const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('./public/index.html',import.meta.url),'utf8'),env=environment();env.ASSETS={fetch:async()=>new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','ETag':'fixture','Content-Length':String(Buffer.byteLength(html))}})};
+ const seen=[];
+ for(let i=0;i<2;i++){const response=await worker.fetch(new Request('https://app.digiprime.ai/'),env),body=await response.text(),nonce=body.match(/<meta name="dp-style-nonce" content="([A-Za-z0-9+/]{32})">/)?.[1];assert.ok(nonce);seen.push(nonce);assert.equal(body.replace(nonce,'__DP_STYLE_NONCE__'),html);const policy=response.headers.get('Content-Security-Policy');assert.ok(policy.includes("style-src 'self' 'nonce-"+nonce+"' https://accounts.google.com/gsi/style"));assert.ok(!policy.includes('unsafe-inline'));assert.ok(!policy.includes('unsafe-eval'));assert.equal(response.headers.get('ETag'),null);assert.equal(response.headers.get('Content-Length'),null);}
+ assert.notEqual(seen[0],seen[1]);
 });
