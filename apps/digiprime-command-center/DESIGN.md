@@ -51,3 +51,7 @@ Owner correction: the Google sign-in control must visibly use a supported compac
 ## Workspace settings and owner administration
 
 Operate extension: retain the forest/teal, warm white and shared JB Mono/Public Sans system. Settings use a readable section navigation, usage summary, native forms and tables; backups expose dates, download and an explicit restore confirmation. Connection plans state that authorization is missing. Tool forms prescribe each input and distinguish saved plans from working lead imports and finance entries. Administration is owner-only and shows access/service/role assignments and manual billing state. Avoid generic chat-only setup and fake provider-connected badges. Mobile forms stack at 760px.
+
+## Connected workflows /operations/
+
+Inherit the forest/white Operate surface and native forms. Prescribe account connection, exact action preparation, explicit approval and provider receipt in reading order. Show the selected account beside each approval; stale account changes require refreshing and reapproving. Automatic isolated checks sit in a disclosure and never look like live delivery evidence. Display setup blockers plainly, disable unavailable authorization/approval, preserve readable exact message content, stack forms and detail lists on mobile.

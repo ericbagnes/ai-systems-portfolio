@@ -25,10 +25,18 @@ Credential scanning is a publication control, not proof that arbitrary private f
 
 ## Command Center application — December 17, 2026
 
-69 regression tests pass with temporary SQLite data and mocked providers. Coverage includes workflow outcomes, identity/signature checks, Google button loading policy, replay, service/tenant isolation, owner grants/revocation, persistent logout/relogin, active-preview adoption, token/cost reservations, backup restore, retry backoff and provider failure.
+98 regression tests pass with temporary SQLite data and mocked providers. Coverage includes workflow outcomes, identity/signature checks, Google button loading policy, replay, service/tenant isolation, owner grants/revocation, persistent logout/relogin, active-preview adoption, token/cost reservations, backup restore, retry backoff and provider failure.
 
 A separate local Cloudflare runtime fixture passed persistent workspace opening, owner member listing, snapshot creation/restore and finance write/readback. No real customer email, CAPTCHA assessment or model call was made in this fixture. The private CAPTCHA verifier separately authenticated with Google; no credential material is exported.
 
 Historical December16 live checks exercised the guided email/CRM journey. Current publication uses exact public asset/privacy/access verification. These checks do not establish a real human Google or CAPTCHA/email login, fresh browser/mobile appearance, live business delivery or account-level disaster recovery. Those checks remain outstanding.
 
 The exported application source/assets match the working source. Deployment configuration removes the production account ID and domain routes. Private local-runtime fixtures, credentials, member databases and operational history are excluded.
+
+## Connected workflows and independent storage — December18,2026
+
+The current98 tests add tenant/purpose-bound encryption, actor-bound OAuth/PKCE, exact account/content approval, stale-account rejection, uncertain delivery holds, calendar availability, action quotas, encrypted independent restore, restore pauses/in-flight exclusion, signed payment webhook rejection/replay, duplicate checkout suppression, terminal-subscription restart and owner alert opt-in/deduplication. No customer email, alert or charge was sent.
+
+The actual local Cloudflare runtime passed action queue/readback, unconnected approval denial, cancellation, R2-emulated copy/readback/restore, owner preferences, billing fail-closed configuration and valid/forged webhook signatures. A separate encrypted fictional object was uploaded to the actual private R2 bucket, downloaded and decrypted successfully. Public r2.dev access was verified disabled. Real member production backup recovery, real Google authorization/delivery, Stripe provider checkout, transactional alert delivery and browser/mobile appearance remain unverified.
+
+API connection setup and merchant accounts are operator prerequisites. The code does not establish unattended inbox monitoring, automatic reply detection, voice service, live website publishing or medical-data readiness. Portable deployment configuration substitutes the backup bucket name and omits production account/routes.

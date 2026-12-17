@@ -34,7 +34,7 @@ export function performJourney(db,id,action){
   if(!j.accepted)throw new Error('Review and confirm your demo result before preparing the connection plan.');
   const plan={business:w.profile.business,systemName:w.profile.systemName,buildId:w.build.id,outcome:w.profile.outcome,preparedAt:new Date().toISOString(),connections:[{name:'Business email',status:'not-connected',requirement:'Confirm the mailbox and authorized read/draft/send permissions through a secure provider connection.'},{name:'Customer records',status:'not-connected',requirement:'Confirm the customer storage, access permissions and data ownership.'}],remaining:['Verify the real account connections and delivery permissions.','Run an end-to-end check with authorized test accounts.','Confirm operating limits, approvals and support ownership before activation.'],externalDelivery:false};
   db.prepare('INSERT OR REPLACE INTO handoffs VALUES(?,?,?,?)').run(id,w.build.id,JSON.stringify(plan),Date.now());
-  return {action,message:'Your connection plan is saved. It lists the accounts and real-world checks needed before live operation. Review it in Connections and use “Request assisted connection” to open an email draft to DigiPrime. The request is not sent automatically, and no account is connected yet.'};
+  return {action,message:'Your connection plan is saved. Open Connections, then “Connect email & calendar and run approved workflows” to authorize an account, prepare an action and review its approval. The account authorization controls show whether DigiPrime provider setup is complete. No account is connected merely by saving this plan.'};
  }
  throw new Error('Choose an available Command Center action.');
 }

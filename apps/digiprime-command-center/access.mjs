@@ -2,6 +2,8 @@
 const grants={visitor:new Set(['workspace.read','profile.write','workflow.build','workflow.check','workflow.accept','workflow.execute','chat.use','plan.prepare','session.revoke','dental.read','dental.write']),viewer:new Set(['workspace.read','session.revoke','dental.read'])};
 for(const role of ['owner','manager','member'])grants[role]=new Set([...grants.visitor,'platform.read','platform.write']);grants.viewer.add('platform.read');grants.visitor.add('platform.read');grants.visitor.add('platform.write');
 const routes=new Map(Object.entries({
+ '/api/backup-storage':['GET','platform.read'], '/api/backup-storage/action':['POST','platform.write'],
+ '/api/connections':['GET','workspace.read'], '/api/connections/action':['POST','platform.write'],
  '/api/platform':['GET','platform.read'], '/api/platform/action':['POST','platform.write'],
  '/api/me':['GET','workspace.read'], '/api/logout':['POST','session.revoke'],
  '/api/services':['GET','workspace.read'], '/api/workspace/select':['POST','workspace.read'],

@@ -64,5 +64,11 @@
     "crons": [
       "0 * * * *"
     ]
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "BACKUP_BUCKET",
+      "bucket_name": "your-private-member-backups"
+    }
+  ]
 }

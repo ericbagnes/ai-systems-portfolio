@@ -8,13 +8,13 @@ Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working 
 
 **[Open app.digiprime.ai](https://app.digiprime.ai/)** · **[Review the application source](apps/digiprime-command-center/README.md)**
 
-A deployed invited-member application with Google/email identity, persistent workspaces, a guided email/CRM workflow, automatic checks, outcome confirmation and approvals. The backend uses Cloudflare Workers, SQLite Durable Objects, server-enforced service/role permissions and bounded free AI calls. The application includes 69 focused regression tests.
+A deployed invited-member application with Google/email identity, persistent workspaces, a guided email/CRM workflow, automatic checks, outcome confirmation and approvals. The backend uses Cloudflare Workers, SQLite Durable Objects, server-enforced service/role permissions and bounded free AI calls. The application includes 98 focused regression tests.
 
 **[Dental workspace](https://app.digiprime.ai/dental/)** · **[Member settings](https://app.digiprime.ai/settings/)**
 
-The dental CRM uses fictional contacts and appointment/reminder records. Member settings include usage, business snapshots/export/restore, imported lead lists, a manual finance ledger, saved connection plans and manual invoice records. The owner manages invited memberships and service assignments.
+The dental CRM uses fictional contacts and appointment/reminder records. Member settings include usage, encrypted independent backup storage/recovery, imported lead lists, a manual finance ledger and invoice records. Connected workflows add OAuth/PKCE, an encrypted credential vault, approved email/calendar actions, cloud scheduling and provider receipts. Owner opt-in alerts and a signed Stripe subscription adapter are included. The owner manages invited memberships and service assignments.
 
-Real customer delivery, payment processing and patient systems remain disconnected. Calendar, outreach, receptionist and website tools currently save planning briefs. A real human Google/CAPTCHA/email login and fresh browser visual checks remain unverified. See the application README for the exact operational boundaries.
+Real Google API account authorization, merchant configuration and provider acceptance remain outstanding; patient systems remain disconnected. Calendar, outreach, receptionist and website tools currently save planning briefs. A real human Google/CAPTCHA/email login and fresh browser visual checks remain unverified. See the application README for the exact operational boundaries.
 
 ## Start here
 

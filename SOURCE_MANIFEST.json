@@ -93,17 +93,17 @@
   },
   {
     "path": "apps/digiprime-command-center/DESIGN.md",
-    "sha256": "63bf6e3eebf1b46b89548327dfecea0ce1c7fcf30aa9636c60d2f6c003f34f22",
+    "sha256": "78ddfe7b4327c133dfa830d4829bd2c502bf9b019398b17652b8ee4d6383908b",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/cloud-worker.mjs",
-    "sha256": "decbd55afcc62898b71e299269e86d2675908131bb1d841e9326a9d192612681",
+    "sha256": "4e01a52628590c210364d0307ca312d697ab638e05ab2841dfe8175bea439ea6",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/package.json",
-    "sha256": "6bf1a4628a6f9a21c0ceb3fe989014004cd41bef9d0c88e77c7e797986a67a5f",
+    "sha256": "bc19dffc78083c88513881a02b225889c27c65a38bc12314610de5a9edeb3691",
     "transformations": []
   },
   {
@@ -153,7 +153,7 @@
   },
   {
     "path": "apps/digiprime-command-center/public/member.js",
-    "sha256": "3093a837dd6d7352a279fe6b90b9c35d3fd21e8db799f8d5689d9bfba0b0acfe",
+    "sha256": "40b29e6d3d9073547334b04d85387cb064ebb607286c2cb2dfec3c477142d3a8",
     "transformations": []
   },
   {
@@ -168,7 +168,7 @@
   },
   {
     "path": "apps/digiprime-command-center/README.md",
-    "sha256": "3957c53a557d402ab711074bc1a1e83c962426abfda4cca426ca020d3a575517",
+    "sha256": "e8b1ce8d1dbf7a09dd204c7ef7b03628dcc43ce63af740300265219d30acb282",
     "transformations": []
   },
   {
@@ -178,7 +178,7 @@
   },
   {
     "path": "apps/digiprime-command-center/journey-engine.mjs",
-    "sha256": "d7c8e3f39b64912115c2cf38dacd512db1bc96374c65747da0bfd0f850721598",
+    "sha256": "7b59bb41201109ff9db3bbbf27374632fda189fbd9e8a9cbcd65196c596f151d",
     "transformations": []
   },
   {
@@ -188,19 +188,19 @@
   },
   {
     "path": "apps/digiprime-command-center/wrangler.jsonc",
-    "sha256": "c605951cfa749389cef980ac018cf0cd9578b821b4bd19f316206831a505e01e",
+    "sha256": "5a6730b6e71d9ade9f1e1aaf0930876a03bf3393b386fc939ed85628d12ff45d",
     "transformations": [
-      "Remove production account identifier and domain routes"
+      "Remove production account and domain routes; use a placeholder private backup bucket"
     ]
   },
   {
     "path": "apps/digiprime-command-center/ARCHITECTURE.md",
-    "sha256": "ebec8b7de5ed9d2d00166507a7ca36b6203625a0cc370320e2720d4d7b92571a",
+    "sha256": "10d7c73a39f7803c990bd2389d8c701620bbbfd49f2ae86f23952136eddb1721",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/PRODUCT.md",
-    "sha256": "9c5a54055b4f428cd2b445ab17ed63fc8939c84bf0503799bd21c7e7f26add4a",
+    "sha256": "f00d89cc63740cc63c9672afd840635dc5004d15dab5b066ec3bd704c44634ae",
     "transformations": []
   },
   {
@@ -215,12 +215,12 @@
   },
   {
     "path": "apps/digiprime-command-center/access.mjs",
-    "sha256": "af7cfac526c43ddf1a0b487f52901b65dec7ef4ec200313122115fb564e95b01",
+    "sha256": "c39a774e801e464d07cc6444b3d79e74e88f8efbe7e7d5de2d480966541e8bc6",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/SECURITY.md",
-    "sha256": "f0b0e243f0215846e25d1efc6fbffcccb695771f0c0803645d1875c023da9083",
+    "sha256": "0a69028c768838c2c1c657fb59294c23e542c98c02750b5e5707b693f25f6d8a",
     "transformations": []
   },
   {
@@ -275,7 +275,7 @@
   },
   {
     "path": "apps/digiprime-command-center/auth.mjs",
-    "sha256": "5743aee39174e5e7a8389c84a84f865cfa1d5a2696dfdb7139af2082fb45d62a",
+    "sha256": "d1af6fda27584e8a1cf9da58611425786bea4bde3c791e04391549cbb0724f54",
     "transformations": []
   },
   {
@@ -335,22 +335,22 @@
   },
   {
     "path": "apps/digiprime-command-center/platform.test.mjs",
-    "sha256": "12437e23996a87490edc515117034aeac3264d99b59750604ee47ebd34d1ea89",
+    "sha256": "1af39495c54521e898abfa6d448778d15d801f789e3da5c1e582fdc5685f40d7",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/platform.mjs",
-    "sha256": "037322052b8741bf54731c0885859d15bc9fadaffb6347df7889a2c8ad7b0a32",
+    "sha256": "021d212a2ee2837062d911e2ace08523694b78de9324333638937e2c04205fc7",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/operations.js",
-    "sha256": "48abbff42d0f8d91d375bf3e8c4eb41ec0ec8427c094679a8783e04e1d9e962b",
+    "sha256": "8caa306294cefad4486ed0ed577621cd561c4c655bdfff227fe7830a8eaeb98b",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/public/operations.css",
-    "sha256": "a6cab74463e38a2620e6c51cef726b213547f7954afa11ee4c853514ac7272d4",
+    "sha256": "37a1cf82969c007ba134de4ceb9f48f7f76bb6711885ec95c99dd973fb246da8",
     "transformations": []
   },
   {
@@ -361,6 +361,71 @@
   {
     "path": "apps/digiprime-command-center/public/admin/index.html",
     "sha256": "67ea80cd22ab9f766b0899ef77a68e80452bc9c4f076a285bcd4b8244a16c556",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/live-operations.mjs",
+    "sha256": "83584b02c3157fd9e5e95d66d1f9da49f718c0328aaf82b2b8d8186a5fa3a3c1",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/connections.test.mjs",
+    "sha256": "2fa0dda9ada0aacdd2e325ade0fbbf6fb2a44a445afe74dc0413765c410d8572",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/billing.mjs",
+    "sha256": "1618df24fba70febabbc3c81e5f748cf8a6ad8f3c2114fc8d0c9bdf1e54e7564",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/GOOGLE-CONNECTION-SETUP.md",
+    "sha256": "57e2949cda30f62507b6cf8520e5bcd0847a9451af3ef995d9bb78ad51cd69df",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/billing-health.test.mjs",
+    "sha256": "3e10e5804448144eda4f5399e0ad9e63a49ca03fe091df3c0210ed86d8302440",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/backup-storage.mjs",
+    "sha256": "66f5903b336dd1a33dee314e11e4c6a2758eccc2f3acc594784eb7e38d88d164",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/health-notifications.mjs",
+    "sha256": "3b1755b94e0d9daf25d79c12c550f354e3c195d806d06edffa67614db1d40b64",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/BILLING-SETUP.md",
+    "sha256": "cee2c1cf6de5032911faa0f686c95b913f6fba23834ed29d49029d5984e6e81d",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/backup-storage.test.mjs",
+    "sha256": "7abed249a20dfae46f50fe5772a01afb4add1d5b5df60360f395e3a70ae562c2",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/google-connections.mjs",
+    "sha256": "261060382b00dbad97ff6219abaeb9159fb5f8d973b80c9d51619c84e86aef48",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/live-operations.js",
+    "sha256": "e983bff25e83617cc91122ca228fa1d9bf07e2bdecc9715ef6fff8978166397f",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/operations/index.html",
+    "sha256": "9c37d43da75f6e93e34b5369cfc1d0d8e843453f290f01002c967d6968da7d30",
+    "transformations": []
+  },
+  {
+    "path": "apps/digiprime-command-center/public/connections/google/callback/index.html",
+    "sha256": "7dae9ff9692847bbee2c934fb591d55a99c25de372ac2c8a2dc7540f67bb3323",
     "transformations": []
   }
 ]
