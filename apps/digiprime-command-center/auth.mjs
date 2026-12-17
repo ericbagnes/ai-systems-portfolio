@@ -24,7 +24,7 @@ export class AuthGate{
  rows(sql,...values){return this.ctx.storage.sql.exec(sql,...values).toArray();}
  sql(sql,...values){return this.ctx.storage.sql.exec(sql,...values);}
  cleanup(){const now=Date.now();for(const table of ['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests','auth_google'])this.sql(`DELETE FROM ${table} WHERE expires < ?`,now);}
- async schedule(){const rows=this.rows('SELECT min(expires) AS next FROM (SELECT expires FROM auth_codes UNION ALL SELECT expires FROM auth_sessions UNION ALL SELECT expires FROM auth_limits UNION ALL SELECT expires FROM captcha_uses UNION ALL SELECT expires FROM auth_requests UNION ALL SELECT expires FROM auth_google)');if(rows[0]?.next)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,rows[0].next));}
+ async schedule(){const times=['auth_codes','auth_sessions','auth_limits','captcha_uses','auth_requests','auth_google'].map(table=>this.rows(`SELECT min(expires) AS next FROM ${table}`)[0]?.next).filter(Number.isFinite);if(times.length)await this.ctx.storage.setAlarm(Math.max(Date.now()+1000,Math.min(...times)));}
  async alarm(){this.cleanup();await this.schedule();}
  limit(key,max,period){const row=this.rows('SELECT * FROM auth_limits WHERE bucket=?',key)[0],now=Date.now();if(row&&row.expires>now){if(row.n>=max)throw fail('Too many sign-in attempts. Please try again later.',429);this.sql('UPDATE auth_limits SET n=n+1 WHERE bucket=?',key);}else this.sql('INSERT OR REPLACE INTO auth_limits VALUES(?,?,?)',key,1,now+period);}
  async captcha(value,ip){

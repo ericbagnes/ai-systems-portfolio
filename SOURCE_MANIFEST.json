@@ -195,7 +195,7 @@
   },
   {
     "path": "apps/digiprime-command-center/ARCHITECTURE.md",
-    "sha256": "6ac312166a9930c37808d7a028171e4da3f84ca7f02d2f41f3e9135bca7e3728",
+    "sha256": "8dcfeaf27cfb1f500fbfc18e711e87eecb7c742edd37a0537eb73dc316e7e14d",
     "transformations": []
   },
   {
@@ -275,12 +275,12 @@
   },
   {
     "path": "apps/digiprime-command-center/auth.mjs",
-    "sha256": "7fcb495cd88bcd457f1537dba5e45c2eb24d6cb5562e30e8cd02ec08122a305d",
+    "sha256": "62d302c876f81f3a3069435d2b2c616bcc4f7fb130961902b351c4e0f9a075bd",
     "transformations": []
   },
   {
     "path": "apps/digiprime-command-center/auth.test.mjs",
-    "sha256": "6eb695bfa7c396cdb1d50c4456c4a9a69e5c5174cad24ab023325ad70bb4552f",
+    "sha256": "c1a4f9c4ba21d34ef6979c8d068c573065a6031f11d914dd784afc9cdc530b0d",
     "transformations": []
   },
   {
@@ -295,7 +295,7 @@
   },
   {
     "path": "apps/digiprime-command-center/google-auth.test.mjs",
-    "sha256": "c653ae77102bc0ace95bc51cb7a84441ec9803cb31cb866f98f190e41c8908d3",
+    "sha256": "085e409066cab37c6305b23c222a23f9bba19d351d87f87e1700427f65b1a256",
     "transformations": []
   },
   {
