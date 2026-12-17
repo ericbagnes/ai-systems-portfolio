@@ -2,7 +2,7 @@
 
 | Capability | Implemented evidence | Boundary |
 |---|---|---|
-| Deployed Command Center app | Conversation-centered interface, isolated visitor workspaces, versioned email/CRM workflow, automatic checks, approvals, scheduled follow-up and connection plan. | Visitor demo only; no external email delivery, production subscriptions or managed member identity. |
+| Deployed Command Center app | Invited identity, persistent workspaces, role/service grants, email/CRM workflow, fictional dental CRM, usage reservations, business snapshots, lead import and finance ledger. | External delivery and payment processing remain disconnected. Other builders save plans. Real human sign-in and disaster recovery rehearsal remain unverified. |
 | Agentic orchestration | Separate public Operations OS pipeline: intake, classification, lookup, retrieval, drafting, risk rules, state and audit. | Public run uses synthetic records and mocked model behavior. It does not establish live-model accuracy. |
 | Assessment and reporting | Offline scope checks, HTTP/source observations, saved ZAP/Nuclei alert imports, HTML/JSON reports and retest comparison. | No active scan, penetration test, live model red-team evaluation or compliance certification. Imported alerts need analyst validation. |
 | Retention analytics | Currency-separated metrics, current/previous windows, workflow signals and fictional customer fixture generation. | No production customer export, campaign sending, deployed flow or demonstrated revenue lift in this repository. |

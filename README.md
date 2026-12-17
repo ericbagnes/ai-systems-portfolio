@@ -8,13 +8,13 @@ Founder of [DigiPrime](https://digiprime.ai). Based in the Philippines; working 
 
 **[Open app.digiprime.ai](https://app.digiprime.ai/)** · **[Review the application source](apps/digiprime-command-center/README.md)**
 
-A deployed member-style interface with a guided conversation, business setup, email/CRM workflow build, automatic safeguards, outcome confirmation, approval drafts and a connection plan. Visitors can try it without a password or payment. The backend uses Cloudflare Workers, separate SQLite-backed Durable Objects and bounded AI calls; the public source includes 27 focused regression tests.
+A deployed invited-member application with Google/email identity, persistent workspaces, a guided email/CRM workflow, automatic checks, outcome confirmation and approvals. The backend uses Cloudflare Workers, SQLite Durable Objects, server-enforced service/role permissions and bounded free AI calls. The application includes 69 focused regression tests.
 
-**[Try the dental clinic workspace](https://app.digiprime.ai/dental/)**: an isolated fictional CRM with appointment requests, callback tasks, reminder approval, clinic settings and record-based workflow guidance. No live patient or messaging systems are connected.
+**[Dental workspace](https://app.digiprime.ai/dental/)** · **[Member settings](https://app.digiprime.ai/settings/)**
 
-The shared DigiPrime entrance routes fictional single-service accounts to their assigned workspace and provides a hub and workspace switcher for multi-service previews. Service restrictions are enforced in the backend; managed member identity and paid-subscription verification remain pending.
+The dental CRM uses fictional contacts and appointment/reminder records. Member settings include usage, business snapshots/export/restore, imported lead lists, a manual finance ledger, saved connection plans and manual invoice records. The owner manages invited memberships and service assignments.
 
-The app is ready for visitor testing and assisted membership enquiries. Real customer email delivery, production member accounts and subscriptions remain inactive. Use fictional information; visitor workspaces expire after 24 hours.
+Real customer delivery, payment processing and patient systems remain disconnected. Calendar, outreach, receptionist and website tools currently save planning briefs. A real human Google/CAPTCHA/email login and fresh browser visual checks remain unverified. See the application README for the exact operational boundaries.
 
 ## Start here
 

@@ -1,6 +1,8 @@
 // Server-owned application authorization. Demo sessions are never member/admin identities.
 const grants={visitor:new Set(['workspace.read','profile.write','workflow.build','workflow.check','workflow.accept','workflow.execute','chat.use','plan.prepare','session.revoke','dental.read','dental.write']),viewer:new Set(['workspace.read','session.revoke','dental.read'])};
+for(const role of ['owner','manager','member'])grants[role]=new Set([...grants.visitor,'platform.read','platform.write']);grants.viewer.add('platform.read');grants.visitor.add('platform.read');grants.visitor.add('platform.write');
 const routes=new Map(Object.entries({
+ '/api/platform':['GET','platform.read'], '/api/platform/action':['POST','platform.write'],
  '/api/me':['GET','workspace.read'], '/api/logout':['POST','session.revoke'],
  '/api/services':['GET','workspace.read'], '/api/workspace/select':['POST','workspace.read'],
  '/api/profile':['POST','profile.write'], '/api/build':['POST','workflow.build'],
@@ -21,7 +23,7 @@ export function authorize(principal,route,method,action=null){
  if(!grants[principal.role]?.has(rule[1])||!grants[principal.role]?.has(permission))throw accessError('This visitor session cannot access member, admin or production operations.');
  return permission;
 }
-export function accessSummary(principal){return {role:principal.role,mode:'visitor-demo',memberSignInEnabled:false,mfaEnforced:false,productionAccess:false,permissions:[...(grants[principal.role]||[])],sessionExpiresAt:principal.expires};}
+export function accessSummary(principal){return {role:principal.role,mode:principal.role==='visitor'?'visitor-demo':'member-workspace',memberSignInEnabled:principal.role!=='visitor',mfaEnforced:false,productionAccess:false,permissions:[...(grants[principal.role]||[])],sessionExpiresAt:principal.expires};}
 export function initializeAccess(db){db.exec('CREATE TABLE IF NOT EXISTS access_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,principal TEXT NOT NULL,role TEXT NOT NULL,operation TEXT NOT NULL,outcome TEXT NOT NULL,created INTEGER NOT NULL)');}
 export function auditAccess(db,principal,operation,outcome){
  db.prepare('INSERT INTO access_audit(principal,role,operation,outcome,created) VALUES(?,?,?,?,?)').run(principal.workspace,principal.role||'unassigned',routes.has(operation)?operation:'unassigned-operation',outcome,Date.now());

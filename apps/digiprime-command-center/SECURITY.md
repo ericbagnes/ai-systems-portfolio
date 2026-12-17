@@ -1,37 +1,29 @@
-# Application access controls
+# Application security controls
 
-## Current identity boundary
+## Identity and authorization
 
-The public app requires an invited email identity before creating an expiring fictional-data workspace. Both requesting and verifying the email code require server-verified Cloudflare Turnstile (hostname, action, age and one-time use). Missing configuration fails closed. Email identity does not enable production business delivery, subscription verification, SSO or MFA.
+The cloud app requires an enabled invited identity. Google RS256 ID tokens are checked with pinned JOSE, fixed provider keys, expected audience/issuer, expiration and authoritative verified email. A short-lived, one-use nonce binds sign-in to its initiating browser. Google sign-in requests no Gmail or Calendar authorization.
 
-## Enforced controls
+Email login requires server-verified CAPTCHA and a delivered single-use code. Codes expire after ten minutes, allow five guesses and are stored only as HMACs. CAPTCHA tokens are reserved before verification and cannot be replayed. The enterprise CAPTCHA adapter uses a dedicated server-side service account with the verifier role, fixed Google endpoints, hostname/age/validity checks and an 8,000-assessment monthly app cap. Provider or quota failure denies login. Legacy Turnstile and reCAPTCHA v2 adapters remain supported. The deployed provider and real human login evidence must be checked separately.
 
-- A server-assigned visitor role; profile fields, request headers and client-supplied role/workspace values cannot promote it.
-- A default-deny permission map on every authenticated operation and allowlisted workflow command. A read-only role can only read its workspace and revoke its session. Unassigned member/admin roles receive no grants.
-- HMAC-signed, expiring Secure/HttpOnly/SameSite=Strict cookies with a __Host prefix. Signing configuration must meet the minimum length requirement before sessions can be created.
-- Workspace routing from the verified session. The Worker overwrites the internal workspace header; the destination object verifies that it owns the request.
-- Origin and CSRF validation, explicit methods and JSON-body validation, HTTPS, approved hosts, security headers and fail-closed rate protection.
-- A bounded per-workspace authorization audit log. It records canonical operation names, role, outcome and time; no cookies, provider keys, message bodies or raw unknown paths.
-- Provider keys remain server-side. Public assets contain no credentials; private environment, source-control and runtime paths are not served. Commit/push hooks and GitHub Actions scan source/history.
+Opaque eight-hour identity cookies are Secure, HttpOnly and SameSite Strict; only their hashes are stored. Workspace cookies are signed and expire independently of persistent business data. Membership, tenant and service grants are checked on every request. Disabling a member revokes active identity sessions. No password or owner email bypass is enabled; MFA is not enforced by the application.
 
-## Limits
+The configured owner alone manages member grants. Workspace roles are owner, manager, member and viewer, with default-deny operation checks. Manager access does not grant platform administration. Partial-service staff cannot read another service's business records, shared connection details or invoice amounts, export or restore a shared workspace, or run its other service jobs. Client role, tenant, identity and token fields cannot replace trusted server headers. Real external activation remains denied.
 
-These are application-level demo permissions, not a configured Google Cloud IAM or production identity-provider deployment. Production members will need verified identity, tenant membership, role assignment, MFA policy, recovery/revocation and authorized account connections before access is enabled. Public repository scans do not prove absence of every possible secret or vulnerability.
+## Request and data protection
 
-## Verification
+- HTTPS/approved hosts, explicit HTTP methods, bounded JSON bodies, Origin and CSRF checks, signed sessions and fail-closed IP rate limiting.
+- Protected portal/settings/admin documents require identity; owner-only administration is also checked server-side.
+- Restrictive CSP, per-document Google style nonce and a narrowly hashed vendor logo style; provider keys never enter public assets.
+- Bounded authorization metadata logs without credentials, cookies, email-code values or message bodies. Runtime invocation logs are disabled; explicit health error logging is enabled.
+- Private environment files, runtime data and keys stay out of Git. Commit/push hooks and repository security scanning must remain enabled.
 
-The focused checks include forged/expired sessions, workspace isolation, client role escalation, forged workspace headers, denied privileged routes, read-only permissions, missing rate protection, weak signing configuration and malformed transport requests. Dental CRM operations also enforce workspace ownership, CSRF, bounded updates, replay protection, fictional email domains, provider collision checks and cancellation of pending reminders. Live checks are recorded separately; no credential values or cookies are written into reports.
+## Recovery and operational limits
 
-Report security issues privately through [DigiPrime](https://digiprime.ai/). Never include credentials in a public issue.
+Daily snapshots and manual exports contain business data and must be handled privately. They exclude credentials, auth sessions, usage and access assignments. Restore is transactional, restricted to a stored same-workspace snapshot and full-service manager/owner access, verifies integrity and resets workflow acceptance. Usage cannot be refunded by restoring old business data. Snapshot creation limits and failed retries are explicit. Same-database snapshots do not protect against loss of the whole account; independent backup and native recovery rehearsal remain outstanding.
 
-## Email identity and service grants
+The $100 monthly AI ceiling applies to the integrated chat path with token/call reservations and no paid fallback. It does not enforce costs for disconnected third-party services. Manual billing records do not charge cards. Hourly asset/configuration checks are limited health evidence, not end-to-end sign-in or external provider tests. No external incident notification delivery is configured.
 
-A private server directory assigns enabled email addresses to services. Six-digit codes expire after ten minutes, allow at most five guesses and are consumed atomically. Only an HMAC of each code is stored. Opaque eight-hour identity cookies are Secure, HttpOnly and SameSite Strict; only their SHA-256 hashes are stored. Revocation and service grants are checked on each request. Workspaces bind to stable server-owned account IDs. Per-IP/email request limits, a cooldown and a daily mail budget bound delivery; failed or ambiguous delivery is not automatically retried. Expired auth records are cleaned on requests and alarms. Account IDs persist to retain ownership continuity. Tests mock providers; successful real CAPTCHA and email delivery are not yet verified.
+Dental records remain fictional. Real patient processing requires a separate privacy/security/vendor readiness review; this implementation is not a HIPAA certification or evidence of breach immunity. Real Google/CAPTCHA/email login, browser/mobile behavior, account recovery and external integration acceptance require additional verification.
 
-## Coverage and CAPTCHA provider selection
-
-The same identity, service membership, ownership, CSRF, rate, expiry and secret controls protect every user; there is no owner email bypass. Both implemented portals are granted privately to the owner. No reusable weak password has been enabled. These controls reduce risk and do not guarantee breach prevention. The optional reCAPTCHA v2 checkbox adapter validates hostname, age, single use and error-free success; over-quota responses fail closed even if the provider reports success. Unknown providers and standard test keys are rejected. First-use completion is derived from the opaque identity cookie, never a client-supplied account ID.
-
-## Google identity option
-
-Google sign-in uses pinned jose6.3.1 to validate RS256 provider tokens with fixed Google JWKS, expected issuer/client audience, expiration/issue time and verified authoritative email. A five-minute one-use nonce is bound to an opaque Secure/HttpOnly/SameSite Strict browser cookie; client-provided binding fields are ignored. Provider errors, unknown members and missing configuration fail closed. No CAPTCHA bypass is added to email-code login; Google provides a separately verified identity path with rate and membership checks. Google links, account IDs and onboarding flags are private persistent identity records. Browser policy permits Google sign-in popups; CSP allows only its required identity endpoints in addition to existing CAPTCHA providers.
+Report security issues privately through [DigiPrime](https://digiprime.ai/). Never place credentials in a public issue.

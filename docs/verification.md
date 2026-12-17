@@ -23,14 +23,12 @@ Published implementation excerpts were selected by an explicit source allowlist.
 
 Credential scanning is a publication control, not proof that arbitrary private files would be safe to publish. No private Command Center history is included. Public engineering case studies are contextual references, not a fresh audit of current production health.
 
-## Command Center application — December 16, 2026
+## Command Center application — December 17, 2026
 
-The exported application has 18 deterministic tests covering workflow execution, approvals, duplicate prevention, reply cancellation, stale builds, tenant authorization, CSRF, signed expiring sessions, quotas and a complete guided build-to-result journey. Tests use temporary databases and mocked model responses.
+69 regression tests pass with temporary SQLite data and mocked providers. Coverage includes workflow outcomes, identity/signature checks, Google button loading policy, replay, service/tenant isolation, owner grants/revocation, persistent logout/relogin, active-preview adoption, token/cost reservations, backup restore, retry backoff and provider failure.
 
-Separate live checks at app.digiprime.ai exercised the new guided phases, one-action build plus five safeguards, replay protection, accepted-state persistence, next-step guidance and a saved connection plan. No model call or external email was required for that end-to-end check. Earlier live checks verified an actual Groq reply and cloud follow-up alarm. The latest member redesign did not receive a fresh visual browser walkthrough because computer automation was unavailable.
+A separate local Cloudflare runtime fixture passed persistent workspace opening, owner member listing, snapshot creation/restore and finance write/readback. No real customer email, CAPTCHA assessment or model call was made in this fixture. The private CAPTCHA verifier separately authenticated with Google; no credential material is exported.
 
-Executable application source and browser assets are exported unchanged. The deployment configuration omits the production account identifier and domain route so another developer must supply their own hosting configuration. No runtime databases, chats, customer records, credentials, private repository history or deployment state are exported.
+Historical December16 live checks exercised the guided email/CRM journey. Current publication uses exact public asset/privacy/access verification. These checks do not establish a real human Google or CAPTCHA/email login, fresh browser/mobile appearance, live business delivery or account-level disaster recovery. Those checks remain outstanding.
 
-## Application access hardening — December 16, 2026
-
-The application suite now has 22 checks, including server-owned visitor roles, denied member/admin/production operations, forged workspace headers, read-only grants, fail-closed rate protection, HTTPS and request validation. The public app still has no production identity provider or MFA activation. Application controls and their limits are documented in apps/digiprime-command-center/SECURITY.md.
+The exported application source/assets match the working source. Deployment configuration removes the production account ID and domain routes. Private local-runtime fixtures, credentials, member databases and operational history are excluded.

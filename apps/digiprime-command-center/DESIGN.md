@@ -47,3 +47,7 @@ The compact member and activation entrances include an official Google-rendered 
 The owner requires the generic English “Sign in with Google” button. Load the provider SDK with hl=en, set button locale en and text signin_with, and mark the provider container lang=en/translate=no. Keep the official Google rendering and per-page style nonce. Do not default this app control to Filipino based on browser or Google account locale.
 
 Owner correction: the Google sign-in control must visibly use a supported compact model. Replace the form-width large button with the SDK standard light/outline, medium, rectangular model at 240px with left-aligned original Google logo. The host reserves only the compact button width and keeps English text. Google owns the rendered typography, colors and icon dimensions; DigiPrime CSS only sizes the host.
+
+## Workspace settings and owner administration
+
+Operate extension: retain the forest/teal, warm white and shared JB Mono/Public Sans system. Settings use a readable section navigation, usage summary, native forms and tables; backups expose dates, download and an explicit restore confirmation. Connection plans state that authorization is missing. Tool forms prescribe each input and distinguish saved plans from working lead imports and finance entries. Administration is owner-only and shows access/service/role assignments and manual billing state. Avoid generic chat-only setup and fake provider-connected badges. Mobile forms stack at 760px.

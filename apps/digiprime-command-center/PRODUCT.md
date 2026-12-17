@@ -51,3 +51,7 @@ The default entrance is a compact returning-member sign-in. `?join=1` opens a se
 ## Google identity option
 
 Google sign-in is an optional alternative to email-code authentication. It opens only privately assigned services. The server binds each signed identity token to the requesting browser and one-use nonce. No automatic public registration, broad Google API consent or owner email alias is created. Google remains unavailable until its dedicated web client ID is configured; Apple is deferred.
+
+## Member operations foundation
+
+Owner-approved permanent member accounts use stable workspace assignments independent of expiring identity sessions. A private owner directory supports client managers, team members and read-only staff, with revocation checked on every request. Workspace settings provide seven rolling business snapshots, controlled JSON export/restore, monthly usage reservations under a 100 USD ceiling, connection plans and manual invoice tracking. Lead import/deduplication and a per-currency finance ledger execute locally in the tenant database. Calendar, outreach, receptionist and website tools save validated business plans; provider authorization and real execution are still separate, visible prerequisites. Dental remains fictional-data only. Owner administration and settings extend the existing forest/white Operate interface, using shared fonts and explicit status/error/empty states.

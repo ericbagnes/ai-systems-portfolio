@@ -38,7 +38,7 @@ test('IAM keeps visitor identity server-owned and denies member/admin operations
 });
 test('IAM denies unassigned roles and enforces read-only grants',()=>{
  assert.equal(authorize({workspace:'test',role:'viewer'},'/api/me','GET'),'workspace.read');
- for(const role of ['viewer','admin','member','unassigned'])assert.throws(()=>authorize({workspace:'test',role},'/api/profile','POST'),/cannot access/);
+ for(const role of ['viewer','admin','unassigned'])assert.throws(()=>authorize({workspace:'test',role},'/api/profile','POST'),/cannot access/);
  assert.throws(()=>authorize({workspace:'test',role:'visitor'},'/api/unknown','POST'),/no access/);
 });
 test('login fails closed without rate protection, trusted IP or a strong signing secret',async()=>{
