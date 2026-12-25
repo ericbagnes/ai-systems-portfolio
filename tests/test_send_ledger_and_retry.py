@@ -87,19 +87,40 @@ def test_an_action_runs_once_per_key(ledger):
     assert sent == ["a"] and ledger.state("msg-1") == "done"
 
 
-def test_a_failed_action_releases_the_key_so_a_retry_can_send(ledger):
+def test_a_failed_action_retains_an_uncertain_receipt(ledger):
     def boom():
         raise RuntimeError("smtp down")
 
     with pytest.raises(RuntimeError):
         ledger.run_once("msg-2", boom)
-    assert ledger.state("msg-2") is None
-    assert ledger.run_once("msg-2", lambda: "sent") == (True, "sent")
+    assert ledger.state("msg-2") == "uncertain"
+    with pytest.raises(rel.UncertainDeliveryError):
+        ledger.run_once("msg-2", lambda: pytest.fail("must not resend"))
 
 
-def test_retry_plus_ledger_cannot_double_send_when_the_error_is_after_delivery(ledger):
-    """The dangerous case: delivery succeeded, then the call raised. Marking done first is the caller's choice;
-    here we prove a transient error BEFORE delivery retries safely and exactly one message goes out."""
+def test_provider_acceptance_followed_by_timeout_is_not_retryable(ledger):
+    accepted = []
+
+    def lost_response():
+        accepted.append("provider accepted")
+        raise requests.Timeout("response lost after acceptance")
+
+    with pytest.raises(requests.Timeout):
+        ledger.run_once("lost-response", lost_response)
+    assert ledger.state("lost-response") == "uncertain"
+    with pytest.raises(rel.UncertainDeliveryError):
+        ledger.run_once("lost-response", lost_response)
+    assert accepted == ["provider accepted"]
+
+
+def test_interrupted_claim_is_not_reported_as_success(ledger):
+    assert ledger.claim("interrupted")
+    with pytest.raises(RuntimeError, match="reconcile"):
+        ledger.run_once("interrupted", lambda: pytest.fail("must not dispatch"))
+
+
+def test_pre_delivery_retry_completes_once(ledger):
+    """This fixture knows the first failure occurred before delivery, unlike a timeout in production."""
     delivered = []
     state = {"n": 0}
 
@@ -206,3 +227,35 @@ def test_get_retries_connection_errors_and_always_sets_a_timeout(monkeypatch, fa
 def test_there_is_no_post_retry_helper():
     # Retrying a send is how people get two emails. Keep it impossible by construction.
     assert not hasattr(rel, "post_with_retry")
+
+
+def test_rejected_by_server_only_for_a_4xx_answer():
+    def err(code):
+        r = requests.Response()
+        r.status_code = code
+        return requests.HTTPError(str(code), response=r)
+    assert all(rel.rejected_by_server(err(c)) for c in (400, 401, 403, 404, 422, 429))
+    assert not any(rel.rejected_by_server(err(c)) for c in (408, 500, 502, 503))
+    assert not rel.rejected_by_server(requests.ConnectionError("x"))
+    assert not rel.rejected_by_server(requests.Timeout("x"))
+    assert not rel.rejected_by_server(requests.HTTPError("no response"))
+    assert not rel.rejected_by_server(ValueError("x"))
+
+
+def test_a_proven_not_delivered_failure_releases_the_claim_so_a_retry_runs(ledger):
+    def refuse():
+        raise ValueError("refused")
+    with pytest.raises(ValueError):
+        ledger.run_once("k", refuse, not_delivered=lambda e: isinstance(e, ValueError))
+    assert ledger.state("k") is None
+    assert ledger.run_once("k", lambda: "sent") == (True, "sent")
+
+
+def test_any_other_failure_stays_uncertain_even_with_a_not_delivered_test(ledger):
+    def reset():
+        raise ConnectionError("reset")
+    with pytest.raises(ConnectionError):
+        ledger.run_once("k", reset, not_delivered=lambda e: isinstance(e, ValueError))
+    assert ledger.state("k") == "uncertain"
+    with pytest.raises(rel.UncertainDeliveryError):
+        ledger.run_once("k", lambda: "again")
