@@ -23,6 +23,7 @@ Real Google API account authorization, merchant configuration and provider accep
 | [DigiPrime Command Center](apps/digiprime-command-center/README.md) | Build and try an email/customer workflow through a guided conversation. | Live interface, cloud backend, automatic safeguards, approvals and runnable tests. |
 | [Agentic Operations OS](https://github.com/ericbagnes/agentic-ops-os) | Turn incoming support messages into tracked cases, draft a response and route risky actions to a person. | Runnable synthetic pipeline, state machine, evaluation harness and dashboard. |
 | [Security assessment engine](apps/digiprime-security-assessor/README.md) | Turn supplied security evidence into prioritized findings and compare a retest without treating missing evidence as a fix. | Original Python CLI, saved-report importers, synthetic fixtures and adversarial tests. |
+| [Engineering controls](docs/engineering-controls.md) | How changes are kept safe: architecture rules that can only improve, retries that cannot send a duplicate, and tests checked for teeth. | Runnable architecture check, retry and send ledger tests, and three decision records. |
 | [Retention analytics](docs/retention.md) | Identify which email journey is losing performance, keeping currencies and comparison periods separate. | Deterministic calculations, fictional data generator and reproducible tests. |
 | [Reliable workflow state](docs/reliability.md) | Preserve updates across concurrent processes and prevent an uncertain email send from being automatically retried. | File locking, atomic JSON writes, SQLite send receipts and failure tests. |
 | [Website request controls](docs/web-security.md) | Reject hostile or oversized form requests before a business integration receives them. | Origin/type checks, streaming body limits, rate-limiter failure handling and tests. |
@@ -58,7 +59,8 @@ Python 3.11+ on macOS/Linux and Node 24+. The demos need no credentials, paid mo
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
-.venv/bin/python -m pytest apps/digiprime-security-assessor/tests tests/test_reliability.py -q
+.venv/bin/python -m pytest apps/digiprime-security-assessor/tests tests -q
+.venv/bin/python tools/architecture_check.py
 node --test tests/retention.test.mjs tests/form-security.test.mjs
 python3 apps/digiprime-security-assessor/assessor.py --scope apps/digiprime-security-assessor/fixtures/scope.json --evidence apps/digiprime-security-assessor/fixtures/vulnerable.json --output .tmp/assessment
 ```

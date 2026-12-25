@@ -1,5 +1,5 @@
 const MAX_BYTES = 10000;
-const PATHS = new Set(['/api/lead', '/api/dental-pricing', '/api/client-audit-intake']);
+const PATHS = new Set(['/api/lead', '/api/dental-pricing', '/api/client-audit-intake', '/api/security-check']);
 const reject = (error, status) => Response.json({ok:false,error}, {status,headers:{'Cache-Control':'no-store'}});
 
 export async function guardForm(request, env) {

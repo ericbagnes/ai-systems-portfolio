@@ -243,7 +243,9 @@ def render_html(report, comparison=None):
     for item in report["findings"]:
         cards.append(f'<article><p class="tag">{esc(item["severity"].upper())} · {esc(item["rule"])} · {esc(item["cwe"])}</p>'
                      f'<h2>{esc(item["title"])}</h2><p>{esc(item["asset"])} · {esc(item["validation"])}</p>'
-                     f'<pre>{esc(json.dumps(item["evidence"], indent=2))}</pre><p>{esc(item["remediation"])}</p></article>')
+                     f'<pre>{esc(json.dumps(item["evidence"], indent=2))}</pre><p>{esc(item["remediation"])}</p>'
+                     + (f'<p class="tag">Analyst review: {esc(item["review_status"].replace("_", " "))}</p>' if item.get("review_status") != "analyst_review_required" else '')
+                     + (f'<p>{esc(item["analyst_note"])}</p>' if item.get("analyst_note") else '') + '</article>')
     retest = (f'<section><h2>Retest comparison</h2><p>{len(comparison["resolved_in_supplied_evidence"])} resolved in the supplied evidence · '
               f'{len(comparison["persistent"])} persistent · {len(comparison["new"])} new · {len(comparison["not_retested"])} not retested.</p>'
               f'<p>{esc(comparison["note"])}</p><details><summary>Finding IDs by retest status</summary><pre>{esc(json.dumps(comparison, indent=2))}</pre></details></section>') if comparison else ""
