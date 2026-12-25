@@ -14,8 +14,10 @@ jobs:
           persist-credentials: false
       - name: Install minimal test dependency
         run: python3 -m pip install -r requirements-dev.txt
-      - name: Run Python evidence and reliability checks
-        run: python3 -m pytest apps/digiprime-security-assessor/tests tests/test_reliability.py -q
+      - name: Architecture rules (ratchet)
+        run: python3 tools/architecture_check.py
+      - name: Run Python tests
+        run: python3 -m pytest apps/digiprime-security-assessor/tests tests -q
       - name: Run JavaScript checks
         run: npx --yes --package=node@24.18.0 -- node --test tests/retention.test.mjs tests/form-security.test.mjs
       - name: Install pinned identity verification dependency
