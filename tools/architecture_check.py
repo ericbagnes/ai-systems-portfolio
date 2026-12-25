@@ -9,6 +9,8 @@ Rules (counted per file under tools/, excluding the shared modules themselves):
   env   direct os.environ / os.getenv use (use tools/config.py instead)
   http  raw requests.get/post/... calls (route through reliability.retry_call
         or a client module so transient failures are retried the same way)
+  stderr  print(..., file=sys.stderr) diagnostics (log through tools/log.py, which redacts
+        secrets; printing a tool's result to stdout is fine)
   except  `except Exception`, `except BaseException` or a bare `except:` (catch the
         specific error you can handle; a broad catch hides real failures. A deliberate
         last resort boundary, such as a bot's top level loop, stays in the baseline.)
@@ -51,6 +53,7 @@ EXEMPT = {"config.py", "log.py", "reliability.py", "architecture_check.py"}
 RULES: dict[str, re.Pattern[str]] = {
     "env": re.compile(r"\bos\.(environ|getenv)\b"),
     "http": re.compile(r"\brequests\.(get|post|put|patch|delete|request)\("),
+    "stderr": re.compile(r"\bfile\s*=\s*sys\.stderr\b"),
     "except": re.compile(r"^\s*except\s*(?::|[^:\n]*\b(?:Exception|BaseException)\b[^:\n]*:)", re.MULTILINE),
 }
 FOUNDATION = {
@@ -86,6 +89,7 @@ def regressions(current: dict[str, dict[str, int]], baseline: dict[str, dict[str
                     "env": "use tools/config.py",
                     "http": "use reliability.retry_call or a client module",
                     "except": "catch the specific exception you can handle",
+                    "stderr": "log through tools/log.py, which redacts secrets",
                 }[rule]
                 problems.append(f"{name}: {rule} count {n} exceeds baseline {allowed} ({hint})")
     return problems

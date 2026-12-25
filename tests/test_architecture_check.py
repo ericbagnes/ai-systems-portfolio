@@ -116,3 +116,16 @@ def test_new_broad_except_in_a_clean_file_is_a_regression(tmp_path):
     assert ac.regressions(ac.scan(d), {}) == [
         "t.py: except count 1 exceeds baseline 0 (catch the specific exception you can handle)"
     ]
+
+
+def test_stderr_print_is_a_regression_but_a_stdout_result_print_is_not(tmp_path):
+    d = _tools(tmp_path, {
+        "a.py": "import sys\nprint('result')\nprint('done', file=sys.stdout)\n",
+        "b.py": "import sys\nprint(f'oops {exc}', file=sys.stderr)\nprint('x', file = sys.stderr)\n",
+    })
+    cur = ac.scan(d)
+    assert "a.py" not in cur
+    assert cur["b.py"] == {"stderr": 2}
+    assert ac.regressions(cur, {}) == [
+        "b.py: stderr count 2 exceeds baseline 0 (log through tools/log.py, which redacts secrets)"
+    ]

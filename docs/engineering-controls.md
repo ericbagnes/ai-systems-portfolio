@@ -22,6 +22,7 @@ The same commands run in CI on every push.
 |---|---|
 | env | Reading environment variables directly instead of through one config module |
 | http | Raw `requests.get` or `requests.post` calls that skip the shared retry layer |
+| stderr | Diagnostics printed to stderr instead of the shared logger, which redacts secrets |
 | except | `except Exception`, `except BaseException` and bare `except:` |
 | layers | A foundation module importing upward, or a client module importing a job |
 | skills | A skill that exists for one coding agent but not the other |
