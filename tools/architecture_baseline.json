@@ -1,6 +1,7 @@
 {
   "secret_guard.py": {
     "env": 1,
-    "except": 1
+    "except": 1,
+    "stderr": 1
   }
 }

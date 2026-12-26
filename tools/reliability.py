@@ -6,9 +6,9 @@ retry_call   Retry only errors that can succeed later (timeouts, connection rese
              Never retries a request that failed because it was wrong (HTTP 4xx other than 429).
 
 SendLedger   An action keyed by a unique string runs at most once. The key is claimed BEFORE
-             the action, so two overlapping runs cannot both send. If the action raises, the
-             claim is released so a later retry can succeed. After success the key stays
-             recorded, so a retry or a crash-and-rerun cannot send a second copy.
+             the action, so two overlapping runs cannot both send. An exception retains an
+             uncertain receipt: the provider may have accepted before its response was lost.
+             Interrupted or uncertain work requires reconciliation, never automatic resend.
 """
 from __future__ import annotations
 
@@ -25,6 +25,10 @@ from protected_state import read_json, state_path, update_json
 
 log = get_logger(__name__)
 T = TypeVar("T")
+
+
+class UncertainDeliveryError(RuntimeError):
+    """A prior attempt may have delivered; do not report success or dispatch again."""
 
 TRANSIENT_STATUS = {429, 500, 502, 503, 504}
 
@@ -112,27 +116,70 @@ class SendLedger:
         update_json(self.path, lambda data: data.__setitem__(key, "done"), {})
 
     def release(self, key: str) -> None:
+        """Operator-only release of a claim proven not to have reached the provider.
+
+        Never call this automatically on an exception. Uncertain receipts cannot be
+        released through this method; reconcile provider records first.
+        """
         def mutate(data: dict[str, str]) -> None:
             if data.get(key) == "claimed":
                 del data[key]
 
         update_json(self.path, mutate, {})
 
+    def resolve(self, key: str, *, delivered: bool) -> str:
+        """Operator reconciliation of an unresolved key after checking the provider's own records.
+
+        delivered=True records it as done (the action happened, never repeat it). delivered=False
+        removes the key so the action may run again. Only a "claimed" or "uncertain" key can be
+        resolved; a done or unknown key raises ValueError. Returns the new state."""
+        def mutate(data: dict[str, str]) -> str:
+            current = data.get(key)
+            if current not in ("claimed", "uncertain"):
+                raise ValueError(f"key is {current!r}, only claimed or uncertain keys can be resolved")
+            if delivered:
+                data[key] = "done"
+                return "done"
+            del data[key]
+            return "released"
+
+        return str(update_json(self.path, mutate, {}))
+
     def state(self, key: str) -> str | None:
         return self._read().get(key)
 
-    def run_once(self, key: str, action: Callable[[], T]) -> tuple[bool, T | None]:
-        """Run action at most once for this key. Returns (ran, result)."""
+    def run_once(self, key: str, action: Callable[[], T], *,
+                 not_delivered: Callable[[BaseException], bool] | None = None) -> tuple[bool, T | None]:
+        """Run action at most once for this key. Returns (ran, result).
+
+        not_delivered: optional test applied to an exception. Return True ONLY when the error
+        proves the provider did not act (see rejected_by_server). The claim is then released so
+        the action can be retried after the cause is fixed. Any other failure stays "uncertain"."""
         if not self.claim(key):
-            log.info("skipping duplicate action for key already %s", self.state(key))
+            status = self.state(key)
+            if status != "done":
+                raise UncertainDeliveryError("Delivery is unresolved; reconcile provider records before retrying.")
+            log.info("skipping duplicate action for completed key")
             return False, None
         try:
             result = action()
-        except BaseException:
-            self.release(key)
+        except BaseException as exc:
+            if not_delivered is not None and not_delivered(exc):
+                self.release(key)
+            else:
+                update_json(self.path, lambda data: data.__setitem__(key, "uncertain"), {})
             raise
         self.done(key)
         return True, result
+
+
+def rejected_by_server(exc: BaseException) -> bool:
+    """True when the error is an HTTP 4xx answer, which means the server refused the request
+    and did nothing (for example an expired token). 408 is excluded: a timeout is ambiguous."""
+    if not isinstance(exc, requests.HTTPError) or exc.response is None:
+        return False
+    code = exc.response.status_code
+    return 400 <= code < 500 and code != 408
 
 
 def describe(ledger: SendLedger) -> dict[str, Any]:

@@ -50,19 +50,19 @@
   {
     "path": "tools/reliability.py",
     "source": "tools/reliability.py",
-    "sha256": "14fdfcf035b872d90c1e03da246650d66266d4ff723680c783ec00ad534842e6",
+    "sha256": "5cc0be2fc668b2fadc7a4c21f15587c75761e47ffadaa602c47261e21e903564",
     "transformations": []
   },
   {
     "path": "tools/architecture_check.py",
     "source": "tools/architecture_check.py",
-    "sha256": "f0bcab72f4fe45c808abebadc402f954a46f6d3652ddd171b0987a74b545d4f5",
+    "sha256": "690ca764880dc290729026ffd716b6ec1f316bad6880c7bf4c5be437c1312354",
     "transformations": []
   },
   {
     "path": "tests/test_send_ledger_and_retry.py",
     "source": "tests/test_reliability.py",
-    "sha256": "7d9baec9382617d80343596fc551dbf5d998bed557ce48c05cd591927a3bb85f",
+    "sha256": "c05bb671820a9cb5ad5e3f8cd494495d891dfd691ed1d2581cf19e7fd42d046f",
     "transformations": [
       "Prepend sys.path setup for tools/"
     ]
@@ -70,7 +70,7 @@
   {
     "path": "tests/test_architecture_check.py",
     "source": "tests/test_architecture_check.py",
-    "sha256": "4611633553f012d21bf8d5d6ac44b848c6dfc8a0715f468a5130b11a59297cf3",
+    "sha256": "a16feb8de08f9b8f9fc4a4031689a1ecc590e8da4c18d8e1bd39f147deb17128",
     "transformations": [
       "Prepend sys.path setup for tools/"
     ]
@@ -100,7 +100,13 @@
   {
     "path": "docs/engineering-controls.md",
     "source": "docs/public-engineering-controls.md",
-    "sha256": "1a9320862c9888d689545796f6fb808741944687af72a48f3f3b5f72d5f588ad",
+    "sha256": "c964a5b5ea49acfd2dfd48ff11e242f851d90aa84f89e1ba2c0048c3a246c45a",
+    "transformations": []
+  },
+  {
+    "path": "docs/hustle-plan.md",
+    "source": "docs/public-hustle-plan.md",
+    "sha256": "80a19cff2840c9750c3642c8b7e644f1f7218e81dc7acdbecb6b4d93a6e5a310",
     "transformations": []
   },
   {
@@ -116,6 +122,510 @@
     "transformations": [
       "Replace third-party product URLs with fictional store URLs"
     ]
+  },
+  {
+    "path": "apps/hustle-plan/AGENTS.md",
+    "source": "apps/hustle-plan/AGENTS.md",
+    "sha256": "62784488ce8a330f0c13db4629b307be11ec9fc1daa0a2474645f6ea6b86d44d",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/DESIGN.md",
+    "source": "apps/hustle-plan/DESIGN.md",
+    "sha256": "df5f7378cd75c6b477475c7beab0ce0f7668458056eb94af5542f7bff6114eb9",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/PRODUCT.md",
+    "source": "apps/hustle-plan/PRODUCT.md",
+    "sha256": "13809b5477d7ea3413df125a8dc666c9530a411316bf2ffc843eba7f6d38bf83",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/README.md",
+    "source": "apps/hustle-plan/README.md",
+    "sha256": "844a613e58ba7ea31c830f96d34a363ab461837abb24db9e9a866ffcc21aa7d9",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/__tests__/pace.test.ts",
+    "source": "apps/hustle-plan/__tests__/pace.test.ts",
+    "sha256": "585dc1773508648175d3bc85d23ec1470189c82abf9953159773d1bff02b8d5b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/__tests__/streak.test.ts",
+    "source": "apps/hustle-plan/__tests__/streak.test.ts",
+    "sha256": "f3907bcfae258c20e4f452cb44b797175da791257c05753afd5cb8f36441c279",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/eslint.config.js",
+    "source": "apps/hustle-plan/eslint.config.js",
+    "sha256": "6ea734f0e3f5b7c3c5720b3c467695516b14935724a78386b8534abc2959da12",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/jest.config.js",
+    "source": "apps/hustle-plan/jest.config.js",
+    "sha256": "2c1ae24700b29b656492f67f0ab23a3e4ab2aa161ac45869bd2d45c33f660720",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/package.json",
+    "source": "apps/hustle-plan/package.json",
+    "sha256": "931e7659dc7def46d93c94b92e0ad1b5c2f617f9c8057ac680c806cf41a13072",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/scripts/security-gate.cjs",
+    "source": "apps/hustle-plan/scripts/security-gate.cjs",
+    "sha256": "98ecfdc971f1488e00f56bc2c06e0ad7e61cfc78baf46e550a55fbd081a8a7a8",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/_layout.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/_layout.tsx",
+    "sha256": "598e4689f5e00afcd08ac934de48e0ffff6c7453c7c7e52e38e5c1b887080a56",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/experience.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/experience.tsx",
+    "sha256": "38d807b965ade738c6ff6b5a719ef3176d7fa602829346c39d44c48159471567",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/interests.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/interests.tsx",
+    "sha256": "68e02f95ee8a7abb97f5beccd18ab85d01d0b5117d5eb6e52244bbb640cfbb45",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/leverage.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/leverage.tsx",
+    "sha256": "aa56b6f37c26f117e918d195969931f8ea82e326c2d3015840c8217e1fde0cd5",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/loading.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/loading.tsx",
+    "sha256": "5289bf54f88e4706a05ea0007d6defab3fc2c56f58fb6a23fead21f160f415c0",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/location-age.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/location-age.tsx",
+    "sha256": "82c5cf027856fbb45f57642c029b9ea7c2660c8f936046f24c014cdb2de81fd1",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/resources.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/resources.tsx",
+    "sha256": "2c9adf728021e5642f2d5ed29a1284bda72c78767d8590159297d0816a1f27d4",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/review.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/review.tsx",
+    "sha256": "4dd1ccdd6075b98baf8f163c5d8f6d103cc9d59b9d948d92948390ed288f532c",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/risk-horizon.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/risk-horizon.tsx",
+    "sha256": "26e8cd503892c1d3332359fb72b98763268999e8d2cfd24f89b3e1e459281e4c",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/(quiz)/strengths.tsx",
+    "source": "apps/hustle-plan/src/app/(quiz)/strengths.tsx",
+    "sha256": "2d0b94289804b2905a6509606dfbdec838e5cdfd59cb3d705b0db5aaf8be640b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/_layout.tsx",
+    "source": "apps/hustle-plan/src/app/_layout.tsx",
+    "sha256": "8e919065009746685922db6140d711ee660e4b67fc78cbadbfdbd6f65c033273",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/index.tsx",
+    "source": "apps/hustle-plan/src/app/index.tsx",
+    "sha256": "9a007b44829efff1f4f52d7d94653668bc446eb9c07c7d06bebc4bf3efa5483a",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/result.tsx",
+    "source": "apps/hustle-plan/src/app/result.tsx",
+    "sha256": "9fdf4dda34b446ebdf1af9c6cfd376b998717262d3a4efdf34851e5eef9f4713",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/roadmap/[hustleId].tsx",
+    "source": "apps/hustle-plan/src/app/roadmap/[hustleId].tsx",
+    "sha256": "55cee1eda715581de867516665a2892098049a8e6d4899cfe226f87a251c946e",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/app/vision-board.tsx",
+    "source": "apps/hustle-plan/src/app/vision-board.tsx",
+    "sha256": "fc538970b58e4826ba76fa48a1df66b60875248cc9a5985bc1e987b3c87f0758",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/animated-icon.tsx",
+    "source": "apps/hustle-plan/src/components/animated-icon.tsx",
+    "sha256": "2da65faedeba46b12db5d907c49467d4410d55fe9a0a094fb087df031a5ab826",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/animated-icon.web.tsx",
+    "source": "apps/hustle-plan/src/components/animated-icon.web.tsx",
+    "sha256": "15f04229ee8cdb3a40b7dfc51807739ab4c3a397c63152a6f471f5660da3b10e",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/category-pill.tsx",
+    "source": "apps/hustle-plan/src/components/category-pill.tsx",
+    "sha256": "069d93708180edf404c788facca27634a00eae096c625ea6a7add4011f13b8d2",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/dev/phone-frame.tsx",
+    "source": "apps/hustle-plan/src/components/dev/phone-frame.tsx",
+    "sha256": "cf1a1b58f8c3d0272af51aa23d70a115adc6b452a0d78771650bc001f596825e",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/external-link.tsx",
+    "source": "apps/hustle-plan/src/components/external-link.tsx",
+    "sha256": "2838582e2dc21877652b710d4aee5f4ba5a795b17fcf63bd7ac9c25a749c8c26",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/hint-row.tsx",
+    "source": "apps/hustle-plan/src/components/hint-row.tsx",
+    "sha256": "2b5b1bbd4da6d9946e9a267587d7d6279059b0fab01dfeca144cd8cc3653a099",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/hustle-stats.tsx",
+    "source": "apps/hustle-plan/src/components/hustle-stats.tsx",
+    "sha256": "f64e1c658da656028121a9427f0d79d1b08ec7a03002d7364212c467b7a17868",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/primary-button.tsx",
+    "source": "apps/hustle-plan/src/components/primary-button.tsx",
+    "sha256": "fdcdc3bb6cac4a956d50815d99e2789ecf8b3d6b5420f1b231e9a59d15618824",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/quiz/option-chip.tsx",
+    "source": "apps/hustle-plan/src/components/quiz/option-chip.tsx",
+    "sha256": "439fca2a069851286754a7b4f5791eae8bfca5d7058aabc3ff72b74dd7c83a42",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/quiz/quiz-progress.tsx",
+    "source": "apps/hustle-plan/src/components/quiz/quiz-progress.tsx",
+    "sha256": "c5a5f56f2ced634f7df324ddf41bea2debc4058671dbd31753a025418d341ade",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/quiz/quiz-step.tsx",
+    "source": "apps/hustle-plan/src/components/quiz/quiz-step.tsx",
+    "sha256": "897f97ace173589561d58704b0444628311a1141c531a98cd21e10d85bdb5818",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/regional-platforms.tsx",
+    "source": "apps/hustle-plan/src/components/regional-platforms.tsx",
+    "sha256": "8491c3b286c3e2c473ad0572d82b956e313e6983e3dac2983fe64b0df3038c89",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/result/hustle-option-card.tsx",
+    "source": "apps/hustle-plan/src/components/result/hustle-option-card.tsx",
+    "sha256": "1bd73196fb14008ea34a726f9169411323f12fd0922c43f986febcbfb1cd7b2d",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/result/score-meter.tsx",
+    "source": "apps/hustle-plan/src/components/result/score-meter.tsx",
+    "sha256": "6e48c3b2e93dca64207a428c3060c7ba912eadc460c82f6dcc57d70303f5f992",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/achievement-modal.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/achievement-modal.tsx",
+    "sha256": "d8f6f03191c1411926df73a2247debdf7dda69e3ee83144d468a7e2355bbd10b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/live-gigs-list.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/live-gigs-list.tsx",
+    "sha256": "ebd2a83beeadf4550d5b3932925a79194d237727d1dbbcaaa333dec955596b45",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/motivation-banner.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/motivation-banner.tsx",
+    "sha256": "fccab0933276cec3466b69ed7e2ef565e8dbf5e128f7b86af6b8bf1144e63d37",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/roadmap-lock-gate.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/roadmap-lock-gate.tsx",
+    "sha256": "4c8d2e83f34f4effd26c74b2cbed468821cc97a7c6a61fc9b10d9d0cf968710f",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/roadmap-lock-gate.web.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/roadmap-lock-gate.web.tsx",
+    "sha256": "77383a76a17938149a7e787dd0ffe8047846dd94036d8885c70ef355a6a6b04a",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/step-card.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/step-card.tsx",
+    "sha256": "daae77ef5177107753d4d454ecd17b0306a8d72e9fd354b2a8d7c00b10c46918",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/roadmap/vision-board-step-card.tsx",
+    "source": "apps/hustle-plan/src/components/roadmap/vision-board-step-card.tsx",
+    "sha256": "65874ebb0cc67826e8c5cd2851b574747aa78dcad4ad3007eb108912935cfb73",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/themed-text.tsx",
+    "source": "apps/hustle-plan/src/components/themed-text.tsx",
+    "sha256": "1db5cf5750b22a56f941af00d85d3056ace58f8f91f62622727e0320fc122a97",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/themed-view.tsx",
+    "source": "apps/hustle-plan/src/components/themed-view.tsx",
+    "sha256": "e13930b2f4dfd4dab093d1a86c1586825a97d56e895ba8cb9c89233e654138c9",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/components/ui/collapsible.tsx",
+    "source": "apps/hustle-plan/src/components/ui/collapsible.tsx",
+    "sha256": "73613fbb9c2d64215f7c365683ec790dbf6f04160bea48bc7273cc0a36d4a95b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/constants/theme.ts",
+    "source": "apps/hustle-plan/src/constants/theme.ts",
+    "sha256": "6e7151172f095a828f803871cb24f3541599a05a7839120a353492862969ace4",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/data/hustle-labels.ts",
+    "source": "apps/hustle-plan/src/data/hustle-labels.ts",
+    "sha256": "e792ba12aed91b9746decc37b9671fc0cd818386e01b2014c4cbcfb178695b69",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/data/motivation-copy.ts",
+    "source": "apps/hustle-plan/src/data/motivation-copy.ts",
+    "sha256": "d6aeee8dc4940f3d8908456e4bbd64ab5c8cd2867f3251b8b69220350f5cee13",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/data/quiz-config.ts",
+    "source": "apps/hustle-plan/src/data/quiz-config.ts",
+    "sha256": "cc1587d8dc0196d1b48c9ac1a5828a53fcd1a0259774dc942254602faea943e9",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/data/quotes.ts",
+    "source": "apps/hustle-plan/src/data/quotes.ts",
+    "sha256": "b77d797c81130309aba6a385d384b0ff2fd02283f4ea06d9cafc2b1bcd984a3a",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/global.css",
+    "source": "apps/hustle-plan/src/global.css",
+    "sha256": "3d65b4b82fe8112cd874d5058bb78b94743d2679958a421191802f4239cedf56",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/hooks/use-color-scheme.ts",
+    "source": "apps/hustle-plan/src/hooks/use-color-scheme.ts",
+    "sha256": "33beb965500ae5fdfe5c8699805a6be94c8c126a751fbe2ed7bcae87df394882",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/hooks/use-color-scheme.web.ts",
+    "source": "apps/hustle-plan/src/hooks/use-color-scheme.web.ts",
+    "sha256": "84f19b5c1a8e941ab9868d2e83f6e61db11d3d9bf4fa91fac979bcd0fdc8019b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/hooks/use-theme.ts",
+    "source": "apps/hustle-plan/src/hooks/use-theme.ts",
+    "sha256": "2e9ef3137b8ac7fe98b31be13f81ad6eca82f03f30763ca342d8901c42d7bb65",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/ads.ts",
+    "source": "apps/hustle-plan/src/lib/ads.ts",
+    "sha256": "493397eda6c8cd2bb2ca248f00b7fb947df73a8cd85a6a944a3bdf662ddaac0c",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/iap.ts",
+    "source": "apps/hustle-plan/src/lib/iap.ts",
+    "sha256": "cd028153758ad4a46ab52d1dd35b1de568351909e837c704c9734e400a82006d",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/mobile-ads.ts",
+    "source": "apps/hustle-plan/src/lib/mobile-ads.ts",
+    "sha256": "0ea7c86f9b2af20ab0e0e794d30118b57fd43844033ea670da655909cc254359",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/mobile-ads.web.ts",
+    "source": "apps/hustle-plan/src/lib/mobile-ads.web.ts",
+    "sha256": "dd26243d4314250f1f3c1da50902a4e3d5d6f32071c4d3040534efcb96931fa5",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/pace.ts",
+    "source": "apps/hustle-plan/src/lib/pace.ts",
+    "sha256": "8b4b20e2de3b772908f78137f5b7df8fb8b7c6bd21c32ebab57b284380c21e96",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/lib/supabase.ts",
+    "source": "apps/hustle-plan/src/lib/supabase.ts",
+    "sha256": "3f048f821ce6029f4e6b79cb38d81480f714bad5fc4ad35f384dd4ac5e85febd",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/ads-store.ts",
+    "source": "apps/hustle-plan/src/state/ads-store.ts",
+    "sha256": "df9bb5127740061a16a294a93156e7fb8a039e5fc71191cf109254d81d3fc4c0",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/progress-store.ts",
+    "source": "apps/hustle-plan/src/state/progress-store.ts",
+    "sha256": "eb8ef087e1310f75c63e345491b9274c188224c99a881b92d5af3fb089007045",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/purchases-store.ts",
+    "source": "apps/hustle-plan/src/state/purchases-store.ts",
+    "sha256": "1192a7ebbbd3ba561749958854583cdca041e6fb585b26b2660544eac457b3c8",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/quiz-store.ts",
+    "source": "apps/hustle-plan/src/state/quiz-store.ts",
+    "sha256": "1825b717b0c1d51b6062cc9447bc8de68142e2a40d495a14ced56c5fba05b675",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/result-store.ts",
+    "source": "apps/hustle-plan/src/state/result-store.ts",
+    "sha256": "7290ac7b53301787c116a35dc31da5e5927cd5ddcad1ae87fa977c045a5ee82b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/streak-store.ts",
+    "source": "apps/hustle-plan/src/state/streak-store.ts",
+    "sha256": "9bae934732af2355e8c657721bd1e2b421a576461188dab599fb3b662fbc3ce6",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/state/vision-board-store.ts",
+    "source": "apps/hustle-plan/src/state/vision-board-store.ts",
+    "sha256": "7a13c521cba3968eee61539797a1275aa916e26a3fe89528ef3c1a6a3f539386",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/types/hustle.ts",
+    "source": "apps/hustle-plan/src/types/hustle.ts",
+    "sha256": "89f2c30d7407a53f4749bd965258600500235a876b8bcffac663a150497a8b70",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/src/types/quiz.ts",
+    "source": "apps/hustle-plan/src/types/quiz.ts",
+    "sha256": "8373ddb9fac79a485b5e1f07635d38578c60db40980493fdb4f1d0133805858d",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/functions/live-gigs/index.ts",
+    "source": "apps/hustle-plan/supabase/functions/live-gigs/index.ts",
+    "sha256": "a20feda33febc30ec08f202c278d48f225caa75125de42b6f409018d39164545",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/functions/recommend-hustle/index.ts",
+    "source": "apps/hustle-plan/supabase/functions/recommend-hustle/index.ts",
+    "sha256": "98fb2f5fdd47af320d9f4e9fa8a964b06fc765e16c04b2edfb80a0bca6c9a684",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0001_init.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0001_init.sql",
+    "sha256": "862a73c6ed6a8c3d1c39959e2a0595173f55d33f5a200c5b338322fd60066bac",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0002_regional_trends.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0002_regional_trends.sql",
+    "sha256": "9ac14f7090d735b08fa3b8367c5725627203cceaaddcd753d4cbcccadb989bc9",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0003_expand_interest_tags.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0003_expand_interest_tags.sql",
+    "sha256": "abff633ab088ac9efaa041d3cb215018a2d84efe046fcfa1b784aab3b0155ff7",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0004_expand_strength_tags.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0004_expand_strength_tags.sql",
+    "sha256": "4f963fa5dbaf8c91f80a1a1e7c9e5dc5ee15d74281c1e144dd55ffdf02ae2658",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0005_regional_platforms.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0005_regional_platforms.sql",
+    "sha256": "ab7270e1565b9aaa63d37ae82bdb8ea92bdd06b77fb12a94fbc90bafe0884432",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0006_specific_roadmap_content.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0006_specific_roadmap_content.sql",
+    "sha256": "b6b289537c04f80b6859a5eea27f789ac881c4697b473060ed24a79e3271c2f3",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0007_fix_regional_platform_copy.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0007_fix_regional_platform_copy.sql",
+    "sha256": "c7866c80866532b3d5149e09b2757f6af6ed9f32e4dee1ed862bac335fe64513",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/supabase/migrations/0008_income_cost_display.sql",
+    "source": "apps/hustle-plan/supabase/migrations/0008_income_cost_display.sql",
+    "sha256": "c0fb8ddff40752a040906c9135026840edc792a72ab8f2a137421ee7369e868b",
+    "transformations": []
+  },
+  {
+    "path": "apps/hustle-plan/tsconfig.json",
+    "source": "apps/hustle-plan/tsconfig.json",
+    "sha256": "2540202732c43985bd5256c7ba585dd0693f5b3ad95ea5edc070e474da8d9c58",
+    "transformations": []
   },
   {
     "path": "apps/digiprime-security-assessor/engine.py",
@@ -168,7 +678,7 @@
   {
     "path": "tools/architecture_baseline.json",
     "source": "generated in the destination",
-    "sha256": "1d51425e828213fb5ebbb82841f19c4edb33004c7ff0723868dd36d7a79513ee",
+    "sha256": "71de87a7b0abdeb4bb9928579dcb67d5fe7efb9cbeaf8838bd96b70f23c23b9e",
     "transformations": [
       "Regenerated"
     ]
