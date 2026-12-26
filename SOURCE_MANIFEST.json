@@ -100,7 +100,7 @@
   {
     "path": "docs/engineering-controls.md",
     "source": "docs/public-engineering-controls.md",
-    "sha256": "c964a5b5ea49acfd2dfd48ff11e242f851d90aa84f89e1ba2c0048c3a246c45a",
+    "sha256": "f30c25fc0860fa40bd9066ec4ee41c0fc6c901ea6dbfcc6987ac230bc531f52b",
     "transformations": []
   },
   {
@@ -108,6 +108,14 @@
     "source": "docs/public-hustle-plan.md",
     "sha256": "80a19cff2840c9750c3642c8b7e644f1f7218e81dc7acdbecb6b4d93a6e5a310",
     "transformations": []
+  },
+  {
+    "path": "docs/measured.md",
+    "source": "docs/MEASURED.md",
+    "sha256": "fa241eacfc1d2056f387d8a6114b1a8ec4f7578ceb9002a7226b6c7bac013f77",
+    "transformations": [
+      "Rewrite a link to a private file as plain text"
+    ]
   },
   {
     "path": "apps/digiprime-landing/form-security.js",

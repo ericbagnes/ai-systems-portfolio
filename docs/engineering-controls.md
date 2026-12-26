@@ -55,15 +55,13 @@ These cannot be reproduced from this export. They are listed so the mechanisms a
 
 | Signal | Value |
 |---|---|
-| Python tests | 526 passing |
-| Line coverage of the tools directory | 29%, and CI fails below 28 |
-| Merged pull requests since adopting the flow on 2026-12-18 | 89 |
+| Tests, coverage, coverage floor, ratchet counts | In [measured.md](measured.md), generated and dated, for the private repository this was exported from |
 | Dependencies | Hashed lockfile, pinned Python version, 0 open advisories |
 | CI workflows | 7 |
 
 ## Limits, stated plainly
 
-- Coverage is 29%. It started with the code that has consequences and is being widened. Most one off scripts have no tests.
+- Coverage is below half (exact figure and date in [measured.md](measured.md)). It started with the code that has consequences and is being widened. Most one off scripts have no tests.
 - One person merges every change. CI is the second check, not a second reviewer.
 - This export does not include the private tools, so the architecture baseline here describes only the files present.
 - The rules cannot see a mistake in a place they do not look. A new class of error needs a new rule.
