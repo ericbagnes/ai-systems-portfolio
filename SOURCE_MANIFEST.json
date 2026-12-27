@@ -684,6 +684,34 @@
     "transformations": []
   },
   {
+    "path": "tools/command_denylist.py",
+    "source": "tools/command_denylist.py",
+    "sha256": "e9450343a49e69dd0903107194c31038cb72dfcb7df189e29510eb2f20da0df7",
+    "transformations": []
+  },
+  {
+    "path": "tools/job_health_decisions.py",
+    "source": "tools/job_health_decisions.py",
+    "sha256": "323172e7c1e93f222979376350eff7a2e5d6d146798318de33ff33307dcdf57e",
+    "transformations": []
+  },
+  {
+    "path": "tests/test_command_denylist.py",
+    "source": "tests/test_command_denylist.py",
+    "sha256": "7e6b1dafd773a748ba478bc1c97b7df808ec37c4a1c62b6e612462384e3f4112",
+    "transformations": [
+      "Prepend sys.path setup for tools/"
+    ]
+  },
+  {
+    "path": "tests/test_job_health_decisions.py",
+    "source": "tests/test_job_health_decisions.py",
+    "sha256": "51dde6812fe41d36f338326e7b663b30304253a0e45873cd62b57dc45256a7be",
+    "transformations": [
+      "Prepend sys.path setup for tools/"
+    ]
+  },
+  {
     "path": "tools/architecture_baseline.json",
     "source": "generated in the destination",
     "sha256": "71de87a7b0abdeb4bb9928579dcb67d5fe7efb9cbeaf8838bd96b70f23c23b9e",
